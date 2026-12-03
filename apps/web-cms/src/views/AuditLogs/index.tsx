@@ -5,26 +5,43 @@ import {
   Card,
   Descriptions,
   Drawer,
-  Space,
+  Input,
+  Select,
+  Pagination,
   Table,
   Tag,
-} from "antd";
-import { ReloadOutlined } from "@ant-design/icons";
-import SearchTableForm, { FormFieldConfig } from "@/components/SearchTableForm";
+} from "paper-ink";
+import { IconRefresh } from "paper-ink/icons";
+import SearchTableForm, {
+  type SearchField,
+} from "@/components/SearchTableForm";
 import { useBasePageTable } from "@/hooks/useTableHooks";
 import { useElementBottomDistance } from "@/hooks/useElementBottomDistance";
-import { AuditLog, getAuditLogs } from "@/http/services/logs";
+import { type AuditLog, getAuditLogs } from "@/http/services/logs";
+import DateRangePickerWrapper from "@/components/SearchTableForm/components/DateRangePickerWrapper";
 import styles from "./index.module.less";
-const fields: FormFieldConfig[] = [
-  { name: "actor", label: "操作人", type: "input" },
-  { name: "action", label: "操作", type: "input" },
+const fields: SearchField<SearchParams>[] = [
+  { name: "actor", label: "操作人", control: <Input allowClear /> },
+  { name: "action", label: "操作", control: <Input allowClear /> },
   {
     name: "result",
     label: "结果",
-    type: "select",
-    options: ["成功", "拒绝", "失败"].map((value) => ({ value, label: value })),
+    control: (
+      <Select
+        allowClear
+        options={["成功", "拒绝", "失败"].map((value) => ({
+          value,
+          label: value,
+        }))}
+      />
+    ),
   },
-  { name: "time", label: "时间范围", type: "dateRange", span: 12 },
+  {
+    name: "time",
+    label: "时间范围",
+    control: <DateRangePickerWrapper />,
+    wide: true,
+  },
 ];
 type SearchParams = {
   actor?: string;
@@ -46,83 +63,94 @@ export default function AuditLogs() {
   return (
     <div className={styles.page}>
       <div className={styles.searchCard}>
-        <Card size="small">
+        <Card size="small" styles={{ body: { padding: 12 } }}>
           <SearchTableForm
-            name="audit-log-search"
             fields={fields}
             value={table.searchParams}
-            onFinish={table.setSearchParams}
-            onReset={() => table.setSearchParams({})}
-            enableFieldSetting
+            onSearch={table.setSearchParams}
+            emptyValues={{}}
             fieldSettingCacheKey="audit-log-search-fields"
           />
         </Card>
       </div>
-      <Card size="small" className={styles.tableCard}>
+      <Card size="small" styles={{ body: { padding: 12 } }}>
         <div ref={toolbarRef} className={styles.optionsHeader}>
-          <Space>
-            <span>操作审计</span>
-          </Space>
-          <Button icon={<ReloadOutlined />} onClick={table.reloadTable}>
+          <span>操作审计</span>
+          <Button
+            icon={<IconRefresh size={16} aria-hidden />}
+            onClick={table.reloadTable}
+          >
             刷新
           </Button>
         </div>
         {table.error ? (
-          <Alert type="error" message="列表加载失败" />
-        ) : (
-          <Table<AuditLog>
-            rowKey="id"
-            size="small"
-            dataSource={table.tableData}
-            loading={table.loading}
-            scroll={{ x: 1100, y: Math.max(80, Math.floor(distance - 140)) }}
-            columns={[
-              { title: "时间", dataIndex: "time", width: 175 },
-              { title: "审计 ID", dataIndex: "id", width: 120 },
-              { title: "操作人", dataIndex: "actor", width: 120 },
-              { title: "操作", dataIndex: "action", width: 160 },
-              { title: "对象", dataIndex: "target", width: 140 },
-              {
-                title: "结果",
-                dataIndex: "result",
-                width: 90,
-                render: (v: string) => (
-                  <Tag color={v === "成功" ? "success" : "warning"}>{v}</Tag>
-                ),
-              },
-              { title: "请求 ID", dataIndex: "requestId", width: 120 },
-              {
-                title: "操作",
-                width: 100,
-                fixed: "right",
-                render: (_, row) => (
-                  <Button
-                    type="link"
-                    size="small"
-                    onClick={() => setDetail(row)}
-                  >
-                    查看变更
-                  </Button>
-                ),
-              },
-            ]}
-            pagination={{
-              current: table.pageNum,
-              pageSize: table.pageSize,
-              total: table.total,
-              showSizeChanger: true,
-              showTotal: (total) => `共 ${total} 条`,
-            }}
-            onChange={(p) => {
-              if (p.current) table.setPageNum(p.current);
-              if (p.pageSize) table.setPageSize(p.pageSize);
-            }}
+          <Alert
+            type="error"
+            title="列表加载失败"
+            action={<Button onClick={table.reloadTable}>重试</Button>}
           />
+        ) : (
+          <>
+            <Table<AuditLog>
+              rowKey="id"
+              size="small"
+              data={table.tableData}
+              loading={table.loading}
+              scroll={{ x: 1100, y: Math.max(80, Math.floor(distance - 94)) }}
+              columns={[
+                { title: "时间", dataIndex: "time", width: 175 },
+                { title: "审计 ID", dataIndex: "id", width: 120 },
+                { title: "操作人", dataIndex: "actor", width: 120 },
+                { title: "操作", dataIndex: "action", width: 160 },
+                { title: "对象", dataIndex: "target", width: 140 },
+                {
+                  title: "结果",
+                  dataIndex: "result",
+                  width: 90,
+                  render: (_, row) => (
+                    <Tag color={row.result === "成功" ? "success" : "warning"}>
+                      {row.result}
+                    </Tag>
+                  ),
+                },
+                { title: "请求 ID", dataIndex: "requestId", width: 120 },
+                {
+                  key: "actions",
+                  title: "操作",
+                  width: 100,
+                  fixed: "right",
+                  render: (_, row) => (
+                    <Button
+                      type="link"
+                      size="small"
+                      onClick={() => setDetail(row)}
+                    >
+                      查看变更
+                    </Button>
+                  ),
+                },
+              ]}
+            />
+            <Pagination
+              className={styles.pagination}
+              current={table.pageNum}
+              pageSize={table.pageSize}
+              total={table.total}
+              pageSizeOptions={[10, 20, 50, 100]}
+              showSizeChanger
+              align="end"
+              showTotal={(total) => `共 ${total} 条`}
+              onChange={(page, size) => {
+                if (size !== table.pageSize) table.setPageSize(size);
+                else table.setPageNum(page);
+              }}
+            />
+          </>
         )}
       </Card>
       <Drawer
         title="操作审计详情"
-        width={560}
+        width="min(560px, 100vw)"
         open={!!detail}
         onClose={() => setDetail(undefined)}
       >

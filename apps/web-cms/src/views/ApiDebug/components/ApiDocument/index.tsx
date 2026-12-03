@@ -1,4 +1,4 @@
-import { Collapse, Table, Tag } from "antd";
+import { Collapse, Table, Tag, type TableColumn } from "paper-ink";
 import type { ApiDocument as Document, Schema } from "@/http/services/debug";
 import { example, resolveSchema, type Endpoint } from "../../model";
 interface Field {
@@ -7,7 +7,7 @@ interface Field {
   type: string;
   required: boolean;
   description: string;
-  children?: Field[];
+  location?: string;
 }
 function fields(
   schema: Schema,
@@ -21,29 +21,37 @@ function fields(
     return schema.allOf.flatMap((s) => fields(s, document, prefix, depth + 1));
   if (schema.type === "array")
     return fields(schema.items ?? {}, document, prefix + "[]", depth + 1);
-  return Object.entries(schema.properties ?? {}).map(([name, child]) => {
+  return Object.entries(schema.properties ?? {}).flatMap(([name, child]) => {
     const actual = resolveSchema(child, document);
-    const nested = fields(actual, document, `${prefix}.${name}`, depth + 1);
-    return {
-      key: `${prefix}.${name}`,
-      name,
-      type: actual.type ?? (actual.anyOf || actual.oneOf ? "union" : "object"),
-      required: !!schema.required?.includes(name),
-      description: [
-        actual.description,
-        actual.format,
-        actual.enum ? `可选：${actual.enum.join(" / ")}` : "",
-        actual.default !== undefined
-          ? `默认：${JSON.stringify(actual.default)}`
-          : "",
-      ]
-        .filter(Boolean)
-        .join(" · "),
-      ...(nested.length ? { children: nested } : {}),
-    };
+    const nested = fields(
+      actual,
+      document,
+      prefix ? `${prefix}.${name}` : name,
+      depth + 1,
+    );
+    return [
+      {
+        key: `${prefix}.${name}`,
+        name: prefix ? `${prefix}.${name}` : name,
+        type:
+          actual.type ?? (actual.anyOf || actual.oneOf ? "union" : "object"),
+        required: !!schema.required?.includes(name),
+        description: [
+          actual.description,
+          actual.format,
+          actual.enum ? `可选：${actual.enum.join(" / ")}` : "",
+          actual.default !== undefined
+            ? `默认：${JSON.stringify(actual.default)}`
+            : "",
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      },
+      ...nested,
+    ];
   });
 }
-const columns = [
+const columns: TableColumn<Field>[] = [
   { title: "字段", dataIndex: "name" },
   { title: "类型", dataIndex: "type", width: 110 },
   {
@@ -69,9 +77,9 @@ export default function ApiDocument({
       <h4>路径、Query 与请求头</h4>
       <Table
         size="small"
-        pagination={false}
+        rowKey="key"
         columns={[{ title: "位置", dataIndex: "location" }, ...columns]}
-        dataSource={(endpoint.parameters ?? []).map((p) => ({
+        data={(endpoint.parameters ?? []).map((p) => ({
           key: `${p.in}:${p.name}`,
           location: p.in,
           name: p.name,
@@ -85,9 +93,9 @@ export default function ApiDocument({
           <h4>请求体</h4>
           <Table
             size="small"
-            pagination={false}
+            rowKey="key"
             columns={columns}
-            dataSource={fields(bodySchema, document)}
+            data={fields(bodySchema, document)}
           />
         </>
       )}
@@ -115,9 +123,9 @@ export default function ApiDocument({
                 <>
                   <Table
                     size="small"
-                    pagination={false}
+                    rowKey="key"
                     columns={columns}
-                    dataSource={fields(schema, document)}
+                    data={fields(schema, document)}
                   />
 
                   <details style={{ marginTop: 12 }}>

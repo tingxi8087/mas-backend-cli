@@ -5,29 +5,43 @@ import {
   Card,
   Descriptions,
   Drawer,
-  Space,
+  Input,
+  Select,
+  Pagination,
   Table,
   Tag,
-} from "antd";
-import { ReloadOutlined } from "@ant-design/icons";
-import SearchTableForm, { FormFieldConfig } from "@/components/SearchTableForm";
+} from "paper-ink";
+import { IconRefresh } from "paper-ink/icons";
+import SearchTableForm, {
+  type SearchField,
+} from "@/components/SearchTableForm";
 import { useBasePageTable } from "@/hooks/useTableHooks";
 import { useElementBottomDistance } from "@/hooks/useElementBottomDistance";
-import { RuntimeLog, getRuntimeLogs } from "@/http/services/logs";
+import { type RuntimeLog, getRuntimeLogs } from "@/http/services/logs";
+import DateRangePickerWrapper from "@/components/SearchTableForm/components/DateRangePickerWrapper";
 import styles from "./index.module.less";
-const fields: FormFieldConfig[] = [
-  { name: "id", label: "请求 ID", type: "input" },
+const fields: SearchField<SearchParams>[] = [
+  { name: "id", label: "请求 ID", control: <Input allowClear /> },
   {
     name: "level",
     label: "级别",
-    type: "select",
-    options: ["INFO", "WARN", "ERROR"].map((value) => ({
-      value,
-      label: value,
-    })),
+    control: (
+      <Select
+        allowClear
+        options={["INFO", "WARN", "ERROR"].map((value) => ({
+          value,
+          label: value,
+        }))}
+      />
+    ),
   },
-  { name: "path", label: "请求路径", type: "input" },
-  { name: "time", label: "时间范围", type: "dateRange", span: 12 },
+  { name: "path", label: "请求路径", control: <Input allowClear /> },
+  {
+    name: "time",
+    label: "时间范围",
+    control: <DateRangePickerWrapper />,
+    wide: true,
+  },
 ];
 type SearchParams = {
   id?: string;
@@ -49,99 +63,108 @@ export default function RuntimeLogs() {
   return (
     <div className={styles.page}>
       <div className={styles.searchCard}>
-        <Card size="small">
+        <Card size="small" styles={{ body: { padding: 12 } }}>
           <SearchTableForm
-            name="runtime-log-search"
             fields={fields}
             value={table.searchParams}
-            onFinish={table.setSearchParams}
-            onReset={() => table.setSearchParams({})}
-            enableFieldSetting
+            onSearch={table.setSearchParams}
+            emptyValues={{}}
             fieldSettingCacheKey="runtime-log-search-fields"
           />
         </Card>
       </div>
-      <Card size="small" className={styles.tableCard}>
+      <Card size="small" styles={{ body: { padding: 12 } }}>
         <div ref={toolbarRef} className={styles.optionsHeader}>
-          <Space>
-            <span>运行日志</span>
-          </Space>
-          <Button icon={<ReloadOutlined />} onClick={table.reloadTable}>
+          <span>运行日志</span>
+          <Button
+            icon={<IconRefresh size={16} aria-hidden />}
+            onClick={table.reloadTable}
+          >
             刷新
           </Button>
         </div>
         {table.error ? (
-          <Alert type="error" message="列表加载失败" />
-        ) : (
-          <Table<RuntimeLog>
-            rowKey="id"
-            size="small"
-            dataSource={table.tableData}
-            loading={table.loading}
-            scroll={{ x: 1100, y: Math.max(80, Math.floor(distance - 140)) }}
-            columns={[
-              { title: "时间", dataIndex: "time", width: 175 },
-              {
-                title: "级别",
-                dataIndex: "level",
-                width: 90,
-                render: (v: string) => (
-                  <Tag
-                    color={
-                      v === "ERROR"
-                        ? "error"
-                        : v === "WARN"
-                          ? "warning"
-                          : "success"
-                    }
-                  >
-                    {v}
-                  </Tag>
-                ),
-              },
-              { title: "请求 ID", dataIndex: "requestId", width: 130 },
-              { title: "方法", dataIndex: "method", width: 90 },
-              { title: "路径", dataIndex: "path", width: 190 },
-              { title: "状态码", dataIndex: "status", width: 90 },
-              {
-                title: "耗时",
-                dataIndex: "duration",
-                width: 100,
-                render: (v: number) => `${v} ms`,
-              },
-              { title: "消息", dataIndex: "message", width: 230 },
-              {
-                title: "操作",
-                width: 80,
-                fixed: "right",
-                render: (_, row) => (
-                  <Button
-                    type="link"
-                    size="small"
-                    onClick={() => setDetail(row)}
-                  >
-                    详情
-                  </Button>
-                ),
-              },
-            ]}
-            pagination={{
-              current: table.pageNum,
-              pageSize: table.pageSize,
-              total: table.total,
-              showSizeChanger: true,
-              showTotal: (total) => `共 ${total} 条`,
-            }}
-            onChange={(p) => {
-              if (p.current) table.setPageNum(p.current);
-              if (p.pageSize) table.setPageSize(p.pageSize);
-            }}
+          <Alert
+            type="error"
+            title="列表加载失败"
+            action={<Button onClick={table.reloadTable}>重试</Button>}
           />
+        ) : (
+          <>
+            <Table<RuntimeLog>
+              rowKey="id"
+              size="small"
+              data={table.tableData}
+              loading={table.loading}
+              scroll={{ x: 1100, y: Math.max(80, Math.floor(distance - 94)) }}
+              columns={[
+                { title: "时间", dataIndex: "time", width: 175 },
+                {
+                  title: "级别",
+                  dataIndex: "level",
+                  width: 90,
+                  render: (_, row) => (
+                    <Tag
+                      color={
+                        row.level === "ERROR"
+                          ? "error"
+                          : row.level === "WARN"
+                            ? "warning"
+                            : "success"
+                      }
+                    >
+                      {row.level}
+                    </Tag>
+                  ),
+                },
+                { title: "请求 ID", dataIndex: "requestId", width: 130 },
+                { title: "方法", dataIndex: "method", width: 90 },
+                { title: "路径", dataIndex: "path", width: 190 },
+                { title: "状态码", dataIndex: "status", width: 90 },
+                {
+                  title: "耗时",
+                  dataIndex: "duration",
+                  width: 100,
+                  render: (_, row) => `${row.duration} ms`,
+                },
+                { title: "消息", dataIndex: "message", width: 230 },
+                {
+                  key: "actions",
+                  title: "操作",
+                  width: 80,
+                  fixed: "right",
+                  render: (_, row) => (
+                    <Button
+                      type="link"
+                      size="small"
+                      onClick={() => setDetail(row)}
+                    >
+                      详情
+                    </Button>
+                  ),
+                },
+              ]}
+            />
+            <Pagination
+              className={styles.pagination}
+              current={table.pageNum}
+              pageSize={table.pageSize}
+              total={table.total}
+              pageSizeOptions={[10, 20, 50, 100]}
+              showSizeChanger
+              align="end"
+              showTotal={(total) => `共 ${total} 条`}
+              onChange={(page, size) => {
+                if (size !== table.pageSize) table.setPageSize(size);
+                else table.setPageNum(page);
+              }}
+            />
+          </>
         )}
       </Card>
       <Drawer
         title="运行日志详情"
-        width={560}
+        width="min(560px, 100vw)"
         open={!!detail}
         onClose={() => setDetail(undefined)}
       >

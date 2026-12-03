@@ -9,19 +9,20 @@ import {
   Button,
   Radio,
   Segmented,
-  Tree,
+  Collapse,
+  Stack,
   Tooltip,
   Empty,
   Input,
   Popconfirm,
   Select,
-  Space,
+  Inline,
   Spin,
   Tabs,
   Tag,
   message,
-} from "antd";
-import { ReloadOutlined, SendOutlined } from "@ant-design/icons";
+} from "paper-ink";
+import { IconRefresh, IconSend } from "paper-ink/icons";
 import { useResource } from "@/hooks/useResource";
 import { authStore } from "@/http/authSession";
 import { useAccess } from "@/hooks/useAccess";
@@ -64,7 +65,7 @@ export default function ApiDebug() {
   const [view, setView] = useState("调试");
   const [layout, setLayout] = useState("左右");
   const [responseView, setResponseView] = useState("JSON");
-  const [expanded, setExpanded] = useState<React.Key[] | undefined>();
+  const [expanded, setExpanded] = useState<string[] | undefined>();
   const [requestTab, setRequestTab] = useState("params");
   const [auth, setAuth] = useState<DebugInput["auth"]>("current");
   const [token, setToken] = useState("");
@@ -249,9 +250,9 @@ export default function ApiDebug() {
   } catch {
     /* incomplete path fields */
   }
-  const treeData = groups.map((group) => ({
+  const groupItems = groups.map((group) => ({
     key: `group:${group}`,
-    title: (
+    label: (
       <span className={styles.group}>
         {group}{" "}
         <span>
@@ -259,36 +260,30 @@ export default function ApiDebug() {
         </span>
       </span>
     ),
-    selectable: false,
-    children: filtered
-      .filter((e) => (e.tags?.[0] ?? "其他") === group)
-      .map((e) => ({
-        key: e.id,
-        title: (
-          <div className={styles.endpoint} aria-label={`${e.method} ${e.path}`}>
-            <div>{e.summary ?? e.path}</div>
-            <div className={styles.endpointPath}>
-              <span
-                className={styles.method}
-                style={{
-                  color: (
-                    {
-                      GET: "#268366",
-                      POST: "#327bb7",
-                      PUT: "#a66814",
-                      PATCH: "#a66814",
-                      DELETE: "#c04b4b",
-                    } as Record<string, string>
-                  )[e.method],
-                }}
-              >
-                {e.method}
-              </span>
-              <span title={e.path}>{e.path}</span>
-            </div>
-          </div>
-        ),
-      })),
+    children: (
+      <div className={styles.endpointList}>
+        {filtered
+          .filter((e) => (e.tags?.[0] ?? "其他") === group)
+          .map((e) => (
+            <button
+              type="button"
+              key={e.id}
+              className={`${styles.endpoint} ${selected?.id === e.id ? styles.selectedEndpoint : ""}`}
+              aria-label={`${e.method} ${e.path}`}
+              aria-pressed={selected?.id === e.id}
+              onClick={() => choose(e)}
+            >
+              <div>{e.summary ?? e.path}</div>
+              <div className={styles.endpointPath}>
+                <Tag className={styles.method} color={colors[e.method]}>
+                  {e.method}
+                </Tag>
+                <span title={e.path}>{e.path}</span>
+              </div>
+            </button>
+          ))}
+      </div>
+    ),
   }));
   const editor = (
     value: string,
@@ -342,7 +337,7 @@ export default function ApiDebug() {
               type="text"
               size="small"
               aria-label="刷新接口目录"
-              icon={<ReloadOutlined />}
+              icon={<IconRefresh />}
               loading={resource.loading}
               onClick={() => {
                 sequence.current++;
@@ -387,26 +382,18 @@ export default function ApiDebug() {
             />
           )}
           {!resource.loading && !filtered.length && (
-            <Empty
-              image={Empty.PRESENTED_IMAGE_SIMPLE}
-              description="没有匹配的接口"
-            />
+            <Empty description="没有匹配的接口" />
           )}
-          <Tree
-            blockNode
-            showLine={false}
-            treeData={treeData}
-            selectedKeys={selected ? [selected.id] : []}
-            expandedKeys={
+          <Collapse
+            ghost
+            size="small"
+            items={groupItems}
+            activeKey={
               search || method
-                ? treeData.map((g) => g.key)
-                : (expanded ?? treeData.map((g) => g.key))
+                ? groupItems.map((g) => g.key)
+                : (expanded ?? groupItems.map((g) => g.key))
             }
-            onExpand={(keys) => setExpanded(keys)}
-            onSelect={(keys) => {
-              const endpoint = all.find((e) => e.id === keys[0]);
-              if (endpoint) choose(endpoint);
-            }}
+            onChange={setExpanded}
           />
         </div>
         <div className={styles.catalogFoot}>来自当前后端 · OpenAPI</div>
@@ -441,7 +428,7 @@ export default function ApiDebug() {
               </Tooltip>
             )}
           </div>
-          <Space size={8}>
+          <Inline gap={8}>
             <Segmented
               value={view}
               onChange={(v) => {
@@ -454,7 +441,7 @@ export default function ApiDebug() {
               style={{ width: 175 }}
               aria-label="最近请求"
               placeholder="最近请求"
-              value={null}
+              value={undefined}
               disabled={!history.length}
               onChange={(value: number) => {
                 const entry = history[value];
@@ -473,7 +460,7 @@ export default function ApiDebug() {
                 label: `${h.status} · ${h.method} ${h.path}`,
               }))}
             />
-          </Space>
+          </Inline>
         </header>
         {data && !data.config.enabled && (
           <Alert
@@ -496,7 +483,9 @@ export default function ApiDebug() {
           <>
             <div className={styles.addressBar}>
               <div className={styles.address}>
-                <Tag color={colors[selected.method]}>{selected.method}</Tag>
+                <Tag className={styles.method} color={colors[selected.method]}>
+                  {selected.method}
+                </Tag>
                 <span title={window.location.origin + urlPreview}>
                   {window.location.origin + urlPreview}
                 </span>
@@ -510,7 +499,7 @@ export default function ApiDebug() {
                 >
                   <Button
                     type="primary"
-                    icon={<SendOutlined />}
+                    icon={<IconSend />}
                     disabled={disabled}
                     loading={loading}
                   >
@@ -520,7 +509,7 @@ export default function ApiDebug() {
               ) : (
                 <Button
                   type="primary"
-                  icon={<SendOutlined />}
+                  icon={<IconSend />}
                   onClick={() => send()}
                   disabled={disabled}
                   loading={loading}
@@ -652,7 +641,7 @@ export default function ApiDebug() {
                           <>
                             <div className={styles.editorTools}>
                               <span>application/json</span>
-                              <Space size={0}>
+                              <Inline gap={0}>
                                 {action(
                                   "填入示例",
                                   JSON.stringify(
@@ -671,7 +660,9 @@ export default function ApiDebug() {
                                     try {
                                       setBody(
                                         JSON.stringify(
-                                          JSON.parse(body),
+                                          JSON.parse(
+                                            bodyEditor.current?.read() ?? body,
+                                          ),
                                           null,
                                           2,
                                         ),
@@ -684,7 +675,7 @@ export default function ApiDebug() {
                                   格式化
                                 </Button>
                                 {action("清空", "")}
-                              </Space>
+                              </Inline>
                             </div>
                             <div className={styles.editorHost}>
                               {editor(body, false, setBody, "JSON 请求体")}
@@ -702,15 +693,21 @@ export default function ApiDebug() {
                           <Radio.Group
                             value={auth}
                             onChange={(e) => {
-                              setAuth(e.target.value);
+                              const value = e.target.value;
+                              if (
+                                value === "current" ||
+                                value === "none" ||
+                                value === "custom"
+                              )
+                                setAuth(value);
                               setToken("");
                             }}
                           >
-                            <Space direction="vertical" size={18}>
+                            <Stack gap={18}>
                               <Radio value="current">当前登录身份</Radio>
                               <Radio value="none">不携带认证</Radio>
                               <Radio value="custom">临时 Bearer Token</Radio>
-                            </Space>
+                            </Stack>
                           </Radio.Group>
                           {auth === "custom" && (
                             <Input.Password
@@ -732,12 +729,12 @@ export default function ApiDebug() {
                     <div className={styles.panelTitle}>
                       <strong>响应</strong>
                       {result ? (
-                        <Space size={8}>
+                        <Inline gap={8}>
                           <Tag color={result.status < 400 ? "green" : "red"}>
                             HTTP {result.status}
                           </Tag>
                           <span>{result.duration} ms</span>
-                        </Space>
+                        </Inline>
                       ) : (
                         <span>{loading ? "请求中…" : "尚未发送"}</span>
                       )}
@@ -782,7 +779,7 @@ export default function ApiDebug() {
                             <Spin />
                           ) : (
                             <>
-                              <SendOutlined />
+                              <IconSend />
                               <strong>等待请求</strong>
                               <span>发送后查看状态、数据和响应头</span>
                             </>

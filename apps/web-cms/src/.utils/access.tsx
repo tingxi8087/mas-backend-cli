@@ -8,7 +8,7 @@ import type { Location, NavigateFunction } from "react-router-dom";
 import { accessStore } from "@/store/sys";
 import { useEffect, useState } from "react";
 import { beforePageChange } from "@/router/routerGuard";
-import { Spin } from "antd";
+import { Spin } from "paper-ink";
 
 export type AccessCode = string | string[] | undefined | null;
 

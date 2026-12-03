@@ -1,4 +1,4 @@
-import { Alert, Button, Checkbox, Space, Tag, theme } from "antd";
+import { Alert, Button, Checkbox, Inline, Tag } from "paper-ink";
 import { useEffect, useState } from "react";
 import {
   getPermissionGroups,
@@ -38,7 +38,7 @@ export default function PermissionPicker({
     })),
   }));
   const permissionOptions = permissionGroups.flatMap((group) => group.options);
-  const { token } = theme.useToken();
+
   const selected = new Set(value);
   const count = permissionOptions.filter((option) =>
     selected.has(option.value),
@@ -56,18 +56,15 @@ export default function PermissionPicker({
       {error && (
         <Alert
           type="error"
-          message="权限目录加载失败"
+          title="权限目录加载失败"
           action={<Button onClick={load}>重试</Button>}
         />
       )}
       {!groups.length && !error && (
-        <Alert
-          type="info"
-          message="尚未声明前台业务权限，可先创建无权限角色。"
-        />
+        <Alert type="info" title="尚未声明前台业务权限，可先创建无权限角色。" />
       )}
       <div className={styles.toolbar}>
-        <Space size={8}>
+        <Inline gap={8}>
           <Checkbox
             disabled={disabled}
             checked={
@@ -85,12 +82,12 @@ export default function PermissionPicker({
           </Checkbox>
           <span
             className={styles.count}
-            style={{ color: token.colorTextSecondary }}
+            style={{ color: "var(--text-secondary, #686b63)" }}
             aria-live="polite"
           >
             已选 {count} / {permissionOptions.length}
           </span>
-        </Space>
+        </Inline>
         <Button
           type="link"
           size="small"
@@ -110,15 +107,15 @@ export default function PermissionPicker({
               aria-label={group.label}
               className={styles.group}
               style={{
-                borderColor: token.colorBorderSecondary,
-                borderRadius: token.borderRadius,
+                borderColor: "var(--border-color, #deded7)",
+                borderRadius: 6,
               }}
             >
               <div
                 className={styles.header}
                 style={{
-                  background: token.colorFillAlter,
-                  borderColor: token.colorBorderSecondary,
+                  background: "var(--bg-secondary, #f6f6f2)",
+                  borderColor: "var(--border-color, #deded7)",
                 }}
               >
                 <div>
@@ -134,14 +131,14 @@ export default function PermissionPicker({
                   </Checkbox>
                   <div
                     className={styles.description}
-                    style={{ color: token.colorTextSecondary }}
+                    style={{ color: "var(--text-secondary, #686b63)" }}
                   >
                     {group.description}
                   </div>
                 </div>
                 <span
                   className={styles.count}
-                  style={{ color: token.colorTextSecondary }}
+                  style={{ color: "var(--text-secondary, #686b63)" }}
                 >
                   {checkedCount} / {ids.length}
                 </span>
@@ -171,7 +168,7 @@ export default function PermissionPicker({
       </div>
       <div
         className={styles.summary}
-        style={{ color: token.colorTextSecondary }}
+        style={{ color: "var(--text-secondary, #686b63)" }}
         aria-live="polite"
       >
         {count === 0

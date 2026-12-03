@@ -8,18 +8,19 @@ import {
   Pagination,
   Popconfirm,
   Segmented,
-  Space,
+  Inline,
   Spin,
   Table,
   Tag,
   Tooltip,
-} from "antd";
+  type TableColumn,
+} from "paper-ink";
 import {
-  DatabaseOutlined,
-  KeyOutlined,
-  PlayCircleOutlined,
-  ReloadOutlined,
-} from "@ant-design/icons";
+  IconDatabase,
+  IconKey,
+  IconPlayerPlay,
+  IconRefresh,
+} from "paper-ink/icons";
 import { useResource } from "@/hooks/useResource";
 import { useBasePageTable } from "@/hooks/useTableHooks";
 import { useElementBottomDistance } from "@/hooks/useElementBottomDistance";
@@ -43,6 +44,10 @@ const cell = (value: unknown) =>
       {typeof value === "object" ? JSON.stringify(value) : String(value)}
     </span>
   );
+interface DataRow {
+  key: number;
+  values: unknown[];
+}
 const quote = (value: string) => '"' + value.replace(/"/g, '""') + '"';
 export default function Database() {
   const catalog = useResource(loadDatabase, []);
@@ -109,30 +114,30 @@ export default function Database() {
     table.setPageNum(1);
     setTab("数据");
   };
-  const browseColumns = columns.map((c, index) => ({
+  const browseColumns: TableColumn<DataRow>[] = columns.map((c, index) => ({
     title: (
       <Tooltip title={`${c.type} · ${c.nullable ? "可空" : "非空"}`}>
         <span>
-          {c.primary && <KeyOutlined />} {c.name}
+          {c.primary && <IconKey />} {c.name}
           {c.comment && `（${c.comment}）`}
         </span>
       </Tooltip>
     ),
-    key: index,
+    key: String(index),
     width: 200,
     ellipsis: true,
-    render: (_: unknown, row: unknown[]) => cell(row[index]),
+    render: (_: unknown, row: DataRow) => cell(row.values[index]),
   }));
   return (
     <div className={styles.page}>
       <aside className={styles.sidebar}>
         <header>
           <strong>
-            <DatabaseOutlined /> 数据表
+            <IconDatabase /> 数据表
           </strong>
           <Button
             aria-label="刷新表目录"
-            icon={<ReloadOutlined />}
+            icon={<IconRefresh />}
             type="text"
             loading={catalog.loading}
             onClick={catalog.reload}
@@ -162,17 +167,14 @@ export default function Database() {
             </button>
           ))}
           {!catalog.loading && !tables.length && (
-            <Empty
-              image={Empty.PRESENTED_IMAGE_SIMPLE}
-              description="暂无数据表"
-            />
+            <Empty description="暂无数据表" />
           )}
         </nav>
         <footer>当前数据库 · {config?.database ?? "加载中"}</footer>
       </aside>
       <main className={styles.main}>
         <header className={styles.toolbar}>
-          <Space>
+          <Inline>
             <strong>
               {selected
                 ? `${selected.schema}.${selected.name}`
@@ -182,7 +184,7 @@ export default function Database() {
               {config?.environment}
             </Tag>
             <Tag>仅超管</Tag>
-          </Space>
+          </Inline>
           <Segmented
             options={["数据", "结构", "SQL"]}
             value={tab}
@@ -193,7 +195,7 @@ export default function Database() {
         {tab !== "SQL" && selected && (
           <div className={styles.tablebar}>
             <span>{selected.comment || "无表注释"}</span>
-            <Space>
+            <Inline>
               <Button
                 onClick={() => {
                   setSql(
@@ -204,10 +206,10 @@ export default function Database() {
               >
                 生成查询 SQL
               </Button>
-              <Button icon={<ReloadOutlined />} onClick={table.reloadTable}>
+              <Button icon={<IconRefresh />} onClick={table.reloadTable}>
                 刷新
               </Button>
-            </Space>
+            </Inline>
           </div>
         )}
         {tab !== "SQL" && !selected ? (
@@ -228,7 +230,7 @@ export default function Database() {
                     type="primary"
                     loading={running}
                     disabled={!sql.trim()}
-                    icon={<PlayCircleOutlined aria-hidden />}
+                    icon={<IconPlayerPlay aria-hidden />}
                   >
                     执行 SQL
                   </Button>
@@ -239,7 +241,7 @@ export default function Database() {
                   loading={running}
                   disabled={!sql.trim()}
                   onClick={run}
-                  icon={<PlayCircleOutlined aria-hidden />}
+                  icon={<IconPlayerPlay aria-hidden />}
                 >
                   执行 SQL
                 </Button>
@@ -265,11 +267,11 @@ export default function Database() {
             <div className={styles.resultbar}>
               <strong>执行结果</strong>
               {result && (
-                <Space>
+                <Inline>
                   <Tag color="green">{result.command}</Tag>
                   <span>影响 {result.affectedRows} 行</span>
                   <span>{result.duration} ms</span>
-                </Space>
+                </Inline>
               )}
               {running && <Spin size="small" />}
             </div>
@@ -278,21 +280,22 @@ export default function Database() {
               <>
                 <Table
                   size="small"
-                  rowKey={(_, i) => String(i)}
+                  rowKey="key"
                   columns={result.columns.map((c, index) => ({
                     title: c.name,
-                    key: index,
+                    key: String(index),
                     width: 200,
                     ellipsis: true,
-                    render: (_: unknown, row: unknown[]) => cell(row[index]),
+                    render: (_: unknown, row: DataRow) =>
+                      cell(row.values[index]),
                   }))}
-                  dataSource={result.rows}
+                  data={result.rows.map((values, key) => ({ key, values }))}
                   scroll={{
                     x: "max-content",
                     y: Math.max(100, distance - 105),
                   }}
-                  pagination={false}
-                  locale={{ emptyText: "执行成功，无返回数据" }}
+
+                  empty="执行成功，无返回数据"
                 />
                 <div className={styles.hint}>
                   执行编号：{result.executionId}
@@ -300,13 +303,7 @@ export default function Database() {
                 </div>
               </>
             ) : (
-              !running &&
-              !error && (
-                <Empty
-                  image={Empty.PRESENTED_IMAGE_SIMPLE}
-                  description="执行后在这里查看结果"
-                />
-              )
+              !running && !error && <Empty description="执行后在这里查看结果" />
             )}
           </>
         ) : (
@@ -323,7 +320,7 @@ export default function Database() {
                 size="small"
                 rowKey="name"
                 loading={table.loading}
-                dataSource={columns}
+                data={columns}
                 columns={[
                   { title: "字段", dataIndex: "name" },
                   { title: "类型", dataIndex: "type" },
@@ -339,7 +336,7 @@ export default function Database() {
                     render: (v) => (v ? <Tag color="gold">主键</Tag> : "—"),
                   },
                 ]}
-                pagination={false}
+
                 scroll={{ y: Math.max(120, distance - 90) }}
               />
             ) : (
@@ -347,10 +344,10 @@ export default function Database() {
                 <Table
                   size="small"
                   loading={table.loading}
-                  rowKey={(_, i) => String(i)}
+                  rowKey="key"
                   columns={browseColumns}
-                  dataSource={table.tableData}
-                  pagination={false}
+                  data={table.tableData.map((values, key) => ({ key, values }))}
+
                   scroll={{
                     x: "max-content",
                     y: Math.max(120, distance - 140),

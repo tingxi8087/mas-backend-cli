@@ -1,5 +1,5 @@
 import { clearSession, readToken, readCsrf } from "./authSession";
-import { message } from "antd";
+import { message } from "paper-ink";
 import Axios, {
   type AxiosError,
   type AxiosInstance,

@@ -4,7 +4,7 @@
   height: calc(100vh - 102px);
   min-height: 480px;
   background: white;
-  border: 1px solid #e1e7eb;
+  border: 1px solid #dedfd5;
   border-radius: 6px;
   overflow: hidden;
 }
@@ -12,14 +12,14 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  border-right: 1px solid #e1e7eb;
-  background: #fafcfd;
+  border-right: 1px solid #dedfd5;
+  background: #fafaf8;
 }
 .filters {
   display: grid;
   gap: 10px;
   padding: 14px 12px;
-  border-bottom: 1px solid #edf0f3;
+  border-bottom: 1px solid #e9e9e1;
 }
 .catalogTitle {
   display: flex;
@@ -35,25 +35,10 @@
   overflow: auto;
   flex: 1;
   padding: 10px 6px;
-  :global(.ant-tree) {
-    background: transparent;
-  }
-  :global(.ant-tree-node-content-wrapper) {
-    min-width: 0;
-  }
-  :global(.ant-tree-title) {
-    display: block;
-  }
-  :global(.ant-tree-treenode) {
-    padding-bottom: 4px;
-  }
-  :global(.ant-tree-indent-unit) {
-    width: 10px;
-  }
 }
 .group {
   font-size: 12px;
-  color: #667987;
+  color: #656d5a;
   font-weight: 600;
   span {
     color: #a0adb5;
@@ -61,7 +46,22 @@
   }
 }
 .endpoint {
-  padding: 4px 0;
+  padding: 8px;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  &:hover {
+    background: #f0f1eb;
+  }
+  &:focus-visible {
+    outline: 2px solid #69754d;
+    outline-offset: -2px;
+  }
   line-height: 20px;
   font-size: 12px;
 }
@@ -70,8 +70,9 @@
   gap: 6px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 10px;
-  color: #8996a2;
+  color: #7b8074;
   span:last-child {
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -79,13 +80,14 @@
 }
 .method {
   font-weight: 700;
-  flex-shrink: 0;
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 .catalogFoot {
   padding: 10px 14px;
   color: #97a2aa;
   font-size: 11px;
-  border-top: 1px solid #edf0f3;
+  border-top: 1px solid #e9e9e1;
 }
 .work {
   display: flex;
@@ -118,7 +120,7 @@
   }
 }
 .hint {
-  color: #8996a2;
+  color: #7b8074;
   font-size: 12px;
   line-height: 1.8;
 }
@@ -131,12 +133,13 @@
   align-items: center;
   flex: 1;
   min-width: 0;
-  background: #f7f9fb;
-  border: 1px solid #dee5ea;
+  background: #f5f5ef;
+  border: 1px solid #dedfd5;
   border-radius: 5px;
   padding: 6px 10px;
   font-family: ui-monospace, monospace;
   span:last-child {
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -163,33 +166,19 @@
   flex-direction: column;
   min-height: 0;
   min-width: 0;
-  border: 1px solid #dfe6eb;
+  border: 1px solid #dedfd5;
   border-radius: 5px;
   overflow: hidden;
-  :global(.ant-tabs-nav) {
-    margin: 0;
-    padding: 0 12px;
-  }
-  :global(.ant-tabs-content-holder) {
-    display: none;
-  }
-  :global(.ant-table-cell) {
-    font-size: 12px;
-  }
 }
 .panelTitle {
   height: 42px;
   flex-shrink: 0;
   padding: 0 12px;
-  background: #f7f9fb;
-  border-bottom: 1px solid #edf0f3;
+  background: #f5f5ef;
+  border-bottom: 1px solid #e9e9e1;
   span {
     font-size: 11px;
     color: #8293a0;
-  }
-  :global(.ant-tag) {
-    margin: 0;
-    color: inherit;
   }
 }
 .panelContent {
@@ -212,13 +201,13 @@
   padding: 4px 10px;
   font-size: 11px;
   color: #8a98a4;
-  border-bottom: 1px solid #edf0f3;
+  border-bottom: 1px solid #e9e9e1;
   flex-shrink: 0;
 }
 .responseTools {
   min-height: 46px;
   padding: 6px 10px;
-  border-bottom: 1px solid #edf0f3;
+  border-bottom: 1px solid #e9e9e1;
   flex-shrink: 0;
 }
 .sectionLabel {
@@ -254,7 +243,7 @@
   display: flex;
   align-items: center;
   padding: 4px 8px;
-  border-top: 1px solid #edf0f3;
+  border-top: 1px solid #e9e9e1;
   font-size: 10px;
   color: #8d9ba6;
   span {
@@ -277,7 +266,7 @@
 }
 .note {
   font-size: 12px;
-  color: #8996a2;
+  color: #7b8074;
 }
 .welcome {
   flex: 1;
@@ -297,5 +286,31 @@
   }
   .heading strong {
     font-size: 14px;
+  }
+}
+
+.endpointList {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.selectedEndpoint {
+  background: #edf0e4;
+  border-color: #c5cbb8;
+}
+@media (max-width: 900px) {
+  .page {
+    grid-template-columns: 190px minmax(0, 1fr);
+  }
+  .panels {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(260px, 1fr) minmax(260px, 1fr);
+    overflow: auto;
+  }
+  .addressBar {
+    flex-wrap: wrap;
+  }
+  .address {
+    flex-basis: 100%;
   }
 }

@@ -1,5 +1,15 @@
 import { forwardRef, useImperativeHandle, useState } from "react";
-import { Alert, Button, Form, Input, Drawer, Space, message } from "antd";
+import {
+  Alert,
+  Button,
+  Form,
+  Input,
+  Drawer,
+  Inline,
+  TextArea,
+  useForm,
+  message,
+} from "paper-ink";
 import { Role as DemoRole } from "@/http/services/management";
 import PermissionPicker from "../PermissionPicker";
 import styles from "./index.module.less";
@@ -20,7 +30,17 @@ export interface RoleFormDrawerRef {
 }
 const RoleFormDrawer = forwardRef<RoleFormDrawerRef, {}>(
   function RoleFormDrawer(_, ref) {
-    const [form] = Form.useForm<DemoRole>();
+    const form = useForm<DemoRole>({
+      defaultValues: {
+        id: "",
+        code: "",
+        name: "",
+        scope: "admin",
+        description: "",
+        permissions: [],
+        members: 0,
+      },
+    });
     const [scope, setScope] = useState<"admin" | "app">("admin");
     const [visible, setVisible] = useState(false);
     const [role, setRole] = useState<DemoRole>();
@@ -35,11 +55,18 @@ const RoleFormDrawer = forwardRef<RoleFormDrawerRef, {}>(
           setScope(config.scope);
           setRole(config.role);
           setSaving(false);
-          form.resetFields();
-          form.setFieldsValue(
+          form.reset(
             config.role
               ? structuredClone(config.role)
-              : { code: "", name: "", description: "", permissions: [] },
+              : {
+                  id: "",
+                  code: "",
+                  name: "",
+                  scope: config.scope,
+                  description: "",
+                  permissions: [],
+                  members: 0,
+                },
           );
           setOnEventFn(() => config.onEvent ?? (() => {}));
           setVisible(true);
@@ -48,16 +75,12 @@ const RoleFormDrawer = forwardRef<RoleFormDrawerRef, {}>(
       [form],
     );
     const close = async (type: "cancel" | "closed") => {
+      if (saving) return;
       await onEventFn({ type });
       setVisible(false);
     };
-    const save = async () => {
-      let values: DemoRole;
-      try {
-        values = await form.validateFields();
-      } catch {
-        return;
-      }
+    const save = async (values: DemoRole) => {
+      if (saving) return;
       setSaving(true);
       try {
         await onEventFn({
@@ -81,59 +104,74 @@ const RoleFormDrawer = forwardRef<RoleFormDrawerRef, {}>(
         title={`${role ? "编辑" : "添加"}${scope === "admin" ? "后台" : "前台"}角色`}
         open={visible}
         width={640}
-        forceRender
+        destroyOnHidden
         maskClosable={false}
         closable={!saving}
+        keyboard={!saving}
         onClose={() => void close("closed")}
         footer={
-          <Space style={{ display: "flex", justifyContent: "flex-end" }}>
+          <Inline style={{ display: "flex", justifyContent: "flex-end" }}>
             <Button disabled={saving} onClick={() => void close("cancel")}>
               取消
             </Button>
-            <Button type="primary" loading={saving} onClick={() => void save()}>
+            <Button
+              type="primary"
+              loading={saving}
+              form="role-editor"
+              htmlType="submit"
+            >
               保存
             </Button>
-          </Space>
+          </Inline>
         }
       >
         <Form
           form={form}
-          layout="vertical"
+          id="role-editor"
+          onSubmit={save}
           className={styles.form}
           disabled={saving}
         >
-          <Form.Item
+          <Form.Field
+            form={form}
             name="code"
             label="角色标识"
-            rules={[
-              {
-                required: true,
-                pattern: /^[a-z][a-z0-9_-]{2,63}$/,
-                message: "3–64 位小写字母、数字、下划线或短横线，以字母开头",
-              },
-            ]}
+            required="请输入角色标识"
+            validate={(value) =>
+              /^[a-z][a-z0-9_-]{2,63}$/.test(value)
+                ? undefined
+                : "3–64 位小写字母、数字、下划线或短横线，以字母开头"
+            }
           >
             <Input maxLength={64} />
-          </Form.Item>
-          <Form.Item
+          </Form.Field>
+          <Form.Field
+            form={form}
             name="name"
             label="角色名称"
-            rules={[
-              { required: true, whitespace: true, message: "请输入角色名称" },
-            ]}
+            required="请输入角色名称"
+            validate={(value) => (value.trim() ? undefined : "请输入角色名称")}
           >
             <Input maxLength={30} />
-          </Form.Item>
-          <Form.Item name="description" label="说明">
-            <Input.TextArea rows={2} maxLength={200} />
-          </Form.Item>
-          <Form.Item name="permissions" label="功能权限">
-            <PermissionPicker key={scope} scope={scope} disabled={saving} />
-          </Form.Item>
+          </Form.Field>
+          <Form.Field form={form} name="description" label="说明">
+            <TextArea rows={2} maxLength={200} />
+          </Form.Field>
+          <Form.Field form={form} name="permissions" label="功能权限">
+            {({ control }) => (
+              <PermissionPicker
+                key={scope}
+                scope={scope}
+                disabled={saving}
+                value={control.value}
+                onChange={control.setValue}
+              />
+            )}
+          </Form.Field>
           <Alert
             type="info"
             showIcon
-            message="超级管理员身份独立管理，不能通过角色权限授予。"
+            title="超级管理员身份独立管理，不能通过角色权限授予。"
           />
         </Form>
       </Drawer>

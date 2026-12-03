@@ -3,17 +3,17 @@ import react from "@vitejs/plugin-react";
 import path from "path";
 // https://vitejs.dev/config/
 export default defineConfig(({ mode, command }) => {
-  const env = loadEnv(mode, path.resolve(__dirname, "../.."), "");
+  const env = loadEnv(mode, path.resolve(import.meta.dirname, "../.."), "");
   return {
     plugins: [react()],
     resolve: {
       alias: {
-        "@": path.resolve(__dirname, "src"),
+        "@": path.resolve(import.meta.dirname, "src"),
       },
     },
     base: command === "build" ? "./" : "/",
     build: {
-      outDir: path.resolve(__dirname, "../../dist/web-cms"),
+      outDir: path.resolve(import.meta.dirname, "../../dist/web-cms"),
       // 只清理前端产物目录，不影响同级 server。
       emptyOutDir: true,
     },

@@ -1,3 +1,4 @@
+import DateRangePickerWrapper from "@/components/SearchTableForm/components/DateRangePickerWrapper";
 import Access from "@/components/Access";
 import ResetPasswordModal, {
   ResetPasswordModalRef,
@@ -9,17 +10,20 @@ import {
   Button,
   Card,
   Dropdown,
-  Modal,
+  App,
   Popconfirm,
-  Space,
+  Inline,
   Table,
+  Pagination,
+  Input,
+  Select,
   Tag,
   message,
-} from "antd";
-import { DownOutlined, PlusOutlined, ReloadOutlined } from "@ant-design/icons";
-import type { ColumnsType, TablePaginationConfig } from "antd/es/table";
+} from "paper-ink";
+import { IconChevronDown, IconPlus, IconRefresh } from "paper-ink/icons";
+import type { TableColumn } from "paper-ink";
 import { useEffect, useMemo, useRef, useState } from "react";
-import SearchTableForm, { FormFieldConfig } from "@/components/SearchTableForm";
+import SearchTableForm, { SearchField } from "@/components/SearchTableForm";
 import { useElementBottomDistance } from "@/hooks/useElementBottomDistance";
 import { useBasePageTable, useTableChecked } from "@/hooks/useTableHooks";
 import {
@@ -43,8 +47,9 @@ import styles from "./index.module.less";
 
 const MIN_TABLE_SCROLL_Y = 80;
 // 操作栏底部以下的表头、分页、边距和横向滚动条。
-const TABLE_SCROLL_OFFSET = 140;
+const TABLE_SCROLL_OFFSET = 94;
 export default function AdminAccounts() {
+  const { modal } = App.useApp();
   const canCreate = useAccess("user:create");
   const canDisable = useAccess("user:disable");
   const canResetPassword = useAccess("user:reset-password");
@@ -68,36 +73,44 @@ export default function AdminAccounts() {
   const modalRef = useRef<UserFormModalRef>(null);
   const [detail, setDetail] = useState<AdminAccount>();
   const [busy, setBusy] = useState(false);
-  const searchFields = useMemo<FormFieldConfig[]>(
+  const searchFields = useMemo<SearchField<AdminSearchParams>[]>(
     () => [
       {
         name: "name",
         label: "显示名称",
-        type: "input",
-        placeholder: "请输入显示名称",
+        alwaysVisible: true,
+        control: <Input allowClear placeholder="请输入显示名称" />,
       },
       {
         name: "account",
         label: "账号",
-        type: "input",
-        placeholder: "请输入账号",
+        control: <Input allowClear placeholder="请输入账号" />,
       },
       {
         name: "status",
         label: "状态",
-        type: "select",
-        options: statusOptions,
-        placeholder: "全部状态",
+        control: (
+          <Select allowClear options={statusOptions} placeholder="全部状态" />
+        ),
       },
       {
         name: "roles",
         label: "角色",
-        type: "select",
-        options: roleOptions,
-        itemProps: { mode: "multiple", maxTagCount: "responsive" },
-        placeholder: "任一所选角色",
+        control: (
+          <Select
+            allowClear
+            mode="multiple"
+            options={roleOptions}
+            placeholder="任一所选角色"
+          />
+        ),
       },
-      { name: "registered", label: "创建时间", type: "dateRange", span: 12 },
+      {
+        name: "registered",
+        label: "创建时间",
+        wide: true,
+        control: <DateRangePickerWrapper />,
+      },
     ],
     [roleOptions],
   );
@@ -162,9 +175,10 @@ export default function AdminAccounts() {
       () => setAdminStatus(ids, status),
       status === "enabled" ? "已启用" : "已停用",
     );
-  const columns: ColumnsType<AdminAccount> = [
+  const columns: TableColumn<AdminAccount>[] = [
     { title: "账号", dataIndex: "account", width: 150, fixed: "left" },
     {
+      key: "name",
       title: "显示名称",
       width: 130,
       render: (_, row) => (
@@ -174,6 +188,7 @@ export default function AdminAccounts() {
       ),
     },
     {
+      key: "roles",
       title: "角色",
       width: 155,
       render: (_, row) =>
@@ -188,6 +203,7 @@ export default function AdminAccounts() {
         ),
     },
     {
+      key: "status",
       title: "状态",
       width: 95,
       render: (_, row) => (
@@ -205,12 +221,13 @@ export default function AdminAccounts() {
     },
     { title: "创建时间", dataIndex: "createdAt", width: 180 },
     {
+      key: "actions",
       title: "操作",
       width: 160,
       align: "center",
       fixed: "right",
       render: (_, row) => (
-        <Space size={0}>
+        <Inline gap={0}>
           {!row.isSuperAdmin && (
             <Access code="user:update">
               <Button
@@ -259,7 +276,7 @@ export default function AdminAccounts() {
                     },
                   });
                 else
-                  Modal.confirm({
+                  modal.confirm({
                     title: `${row.status === "enabled" ? "停用" : "启用"}${row.isSuperAdmin ? "超级管理员" : row.name}？`,
                     onOk: () =>
                       changeStatus(
@@ -273,49 +290,42 @@ export default function AdminAccounts() {
             <Button type="link" size="small">
               <>
                 更多
-                <DownOutlined aria-hidden />
+                <IconChevronDown aria-hidden />
               </>
             </Button>
           </Dropdown>
-        </Space>
+        </Inline>
       ),
     },
   ];
-  const onTableChange = (p: TablePaginationConfig) => {
-    clearSelection();
-    if (p.current) table.setPageNum(p.current);
-    if (p.pageSize) table.setPageSize(p.pageSize);
-  };
   return (
     <div className={styles.page}>
       <div className={styles.searchCard}>
-        <Card size="small">
+        <Card styles={{ body: { padding: 12 } }} size="small">
           <SearchTableForm
-            name="admin-account-search"
+            emptyValues={{}}
             fields={searchFields}
             value={table.searchParams}
-            onFinish={(values) => {
+            onSearch={(values) => {
               clearSelection();
               table.setSearchParams(values);
             }}
-            onReset={() => {
-              clearSelection();
-              table.setSearchParams({});
-            }}
-            enableFieldSetting
             fieldSettingCacheKey="admin-accounts-search-fields"
-            disabledHideFields={["name"]}
           />
         </Card>
       </div>
-      <Card size="small" className={styles.tableCard}>
+      <Card
+        styles={{ body: { padding: 12 } }}
+        size="small"
+        className={styles.tableCard}
+      >
         <div ref={toolbarRef} className={styles.optionsHeader}>
-          <Space wrap>
+          <Inline wrap>
             <Access code="user:create">
               <Button
                 disabled={!canCreate}
                 type="primary"
-                icon={<PlusOutlined aria-hidden />}
+                icon={<IconPlus aria-hidden />}
                 onClick={() =>
                   modalRef.current?.open({
                     mode: "add",
@@ -356,9 +366,9 @@ export default function AdminAccounts() {
             <span className={styles.selection}>
               已选 {checkedCount} 项 · 仅当前页
             </span>
-          </Space>
+          </Inline>
           <Button
-            icon={<ReloadOutlined aria-hidden />}
+            icon={<IconRefresh aria-hidden />}
             disabled={busy}
             onClick={() => {
               clearSelection();
@@ -371,37 +381,54 @@ export default function AdminAccounts() {
         {table.error ? (
           <Alert
             type="error"
-            message="管理员账号列表加载失败"
+            title="管理员账号列表加载失败"
             action={<Button onClick={table.reloadTable}>重试</Button>}
           />
         ) : (
-          <Table
-            rowKey="id"
-            columns={columns}
-            dataSource={table.tableData}
-            loading={table.loading || busy}
-            size="small"
-            scroll={{ x: 1100, y: tableScrollY }}
-            rowSelection={{
-              selectedRowKeys: checkedIds,
-              getCheckboxProps: (row) => ({ disabled: row.isSuperAdmin }),
-              onSelect: (row, checked) => changeChecked([row.id], checked),
-              onSelectAll: (checked, _rows, changed) =>
-                changeChecked(
-                  changed.map((row) => row.id),
-                  checked,
-                ),
-            }}
-            pagination={{
-              current: table.pageNum,
-              pageSize: table.pageSize,
-              total: table.total,
-              pageSizeOptions: [5, 10, 20, 50],
-              showSizeChanger: true,
-              showTotal: (total) => `共 ${total} 条`,
-            }}
-            onChange={onTableChange}
-          />
+          <>
+            <Table
+              rowKey="id"
+              columns={columns}
+              data={table.tableData}
+              loading={table.loading || busy}
+              size="small"
+              scroll={{ x: 1100, y: tableScrollY }}
+              rowSelectable={(row) => !row.isSuperAdmin}
+              selection={{
+                checkedIds,
+                setCheckedIds: (next) => {
+                  const allowed = next.filter((id) =>
+                    table.tableData.some(
+                      (row) => row.id === id && !row.isSuperAdmin,
+                    ),
+                  );
+                  changeChecked(
+                    checkedIds.filter((id) => !allowed.includes(id)),
+                    false,
+                  );
+                  changeChecked(
+                    allowed.filter((id) => !checkedIds.includes(id)),
+                    true,
+                  );
+                },
+              }}
+            />
+            <Pagination
+              current={table.pageNum}
+              pageSize={table.pageSize}
+              total={table.total}
+              pageSizeOptions={[5, 10, 20, 50]}
+              showSizeChanger
+              align="end"
+              style={{ marginTop: 12 }}
+              showTotal={(total) => `共 ${total} 条`}
+              onChange={(page, size) => {
+                clearSelection();
+                if (size !== table.pageSize) table.setPageSize(size);
+                else table.setPageNum(page);
+              }}
+            />
+          </>
         )}
       </Card>
       <UserFormModal ref={modalRef} />

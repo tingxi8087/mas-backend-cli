@@ -4,15 +4,18 @@ import {
   Button,
   Card,
   Popconfirm,
-  Space,
+  Inline,
   Table,
+  Pagination,
+  Input,
+  Select,
   Tag,
   message,
-} from "antd";
-import { PlusOutlined, ReloadOutlined } from "@ant-design/icons";
+} from "paper-ink";
+import { IconPlus, IconRefresh } from "paper-ink/icons";
 import dayjs from "dayjs";
 import SearchTableForm, {
-  type FormFieldConfig,
+  type SearchField,
 } from "@/components/SearchTableForm";
 import Access from "@/components/Access";
 import { useBasePageTable } from "@/hooks/useTableHooks";
@@ -28,21 +31,25 @@ import UserFormDrawer, {
   type UserFormEvent,
 } from "./components/UserFormDrawer";
 import styles from "./index.module.less";
-const fields: FormFieldConfig[] = [
+const fields: SearchField<{ keyword?: string; status?: string }>[] = [
   {
     name: "keyword",
     label: "账号 / 昵称",
-    type: "input",
-    placeholder: "搜索账号或昵称",
+    control: <Input allowClear placeholder="搜索账号或昵称" />,
   },
   {
     name: "status",
     label: "状态",
-    type: "select",
-    options: [
-      { value: "enabled", label: "正常" },
-      { value: "disabled", label: "停用" },
-    ],
+    control: (
+      <Select
+        allowClear
+        placeholder="全部状态"
+        options={[
+          { value: "enabled", label: "正常" },
+          { value: "disabled", label: "停用" },
+        ]}
+      />
+    ),
   },
 ];
 export default function AppUsers() {
@@ -85,42 +92,45 @@ export default function AppUsers() {
   return (
     <div className={styles.page}>
       <div className={styles.searchCard}>
-        <Card size="small">
+        <Card styles={{ body: { padding: 12 } }} size="small">
           <SearchTableForm
-            name="app-user-search"
+            emptyValues={{}}
             fields={fields}
             value={table.searchParams}
-            onFinish={table.setSearchParams}
-            onReset={() => table.setSearchParams({})}
+            onSearch={table.setSearchParams}
           />
         </Card>
       </div>
-      <Card size="small" className={styles.tableCard}>
+      <Card
+        styles={{ body: { padding: 12 } }}
+        size="small"
+        className={styles.tableCard}
+      >
         <div ref={toolbar} className={styles.optionsHeader}>
-          <Space>
+          <Inline>
             <Access code="app-user:create">
               <Button
                 type="primary"
-                icon={<PlusOutlined />}
+                icon={<IconPlus />}
                 onClick={() => drawer.current?.open({ onEvent })}
               >
                 新建用户
               </Button>
             </Access>
-          </Space>
-          <Button icon={<ReloadOutlined />} onClick={table.reloadTable}>
+          </Inline>
+          <Button icon={<IconRefresh />} onClick={table.reloadTable}>
             刷新
           </Button>
         </div>
         {!!table.error && (
-          <Alert type="error" message="用户列表加载失败，请重试" />
+          <Alert type="error" title="用户列表加载失败，请重试" />
         )}
         <Table<AppUser>
           size="small"
           rowKey="id"
-          dataSource={table.tableData}
+          data={table.tableData}
           loading={table.loading}
-          scroll={{ x: 1150, y: Math.max(80, Math.floor(distance - 140)) }}
+          scroll={{ x: 1150, y: Math.max(80, Math.floor(distance - 94)) }}
           columns={[
             { title: "账号", dataIndex: "account", width: 170 },
             { title: "昵称", dataIndex: "nickname", width: 150 },
@@ -149,11 +159,12 @@ export default function AppUsers() {
                 dayjs(value).format("YYYY-MM-DD HH:mm"),
             },
             {
+              key: "actions",
               title: "操作",
               width: 360,
               fixed: "right",
               render: (_, user) => (
-                <Space size={0}>
+                <Inline gap={0}>
                   <Button
                     type="link"
                     size="small"
@@ -213,20 +224,23 @@ export default function AppUsers() {
                       </Button>
                     </Popconfirm>
                   </Access>
-                </Space>
+                </Inline>
               ),
             },
           ]}
-          pagination={{
-            current: table.pageNum,
-            pageSize: table.pageSize,
-            total: table.total,
-            showSizeChanger: true,
-            showTotal: (total) => `共 ${total} 条`,
-          }}
-          onChange={(page) => {
-            if (page.current) table.setPageNum(page.current);
-            if (page.pageSize) table.setPageSize(page.pageSize);
+        />
+        <Pagination
+          current={table.pageNum}
+          pageSize={table.pageSize}
+          total={table.total}
+          pageSizeOptions={[5, 10, 20, 50]}
+          showSizeChanger
+          align="end"
+          style={{ marginTop: 12 }}
+          showTotal={(total) => `共 ${total} 条`}
+          onChange={(page, size) => {
+            if (size !== table.pageSize) table.setPageSize(size);
+            else table.setPageNum(page);
           }}
         />
       </Card>

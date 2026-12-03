@@ -1,5 +1,5 @@
-import { Button, Checkbox, Input, Table, Tooltip } from "antd";
-import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
+import { Button, Checkbox, Input, Table, Tooltip } from "paper-ink";
+import { IconTrash, IconPlus } from "paper-ink/icons";
 import type { Pair } from "../../model";
 export default function ParameterTable({
   rows,
@@ -19,11 +19,12 @@ export default function ParameterTable({
       <Table
         size="small"
         bordered
-        pagination={false}
-        locale={{ emptyText: "无参数" }}
-        dataSource={rows.map((row, i) => ({ ...row, key: i }))}
+        rowKey="key"
+        empty="无参数"
+        data={rows.map((row, i) => ({ ...row, key: i }))}
         columns={[
           {
+            key: "enabled",
             title: "启用",
             width: 48,
             render: (_, row) => (
@@ -36,6 +37,7 @@ export default function ParameterTable({
             ),
           },
           {
+            key: "name",
             title: "字段 / 类型",
             width: "37%",
             render: (_, row) =>
@@ -62,6 +64,7 @@ export default function ParameterTable({
               ),
           },
           {
+            key: "value",
             title: "值",
             render: (_, row) => (
               <Input
@@ -75,13 +78,14 @@ export default function ParameterTable({
           ...(editable
             ? [
                 {
+                  key: "actions",
                   title: "",
                   width: 36,
                   render: (_: unknown, row: Pair & { key: number }) => (
                     <Button
                       type="text"
                       size="small"
-                      icon={<DeleteOutlined />}
+                      icon={<IconTrash />}
                       aria-label={`删除请求头 ${row.name}`}
                       onClick={() =>
                         onChange(rows.filter((_, i) => i !== row.key))
@@ -97,7 +101,7 @@ export default function ParameterTable({
         <Button
           type="dashed"
           block
-          icon={<PlusOutlined />}
+          icon={<IconPlus />}
           style={{ marginTop: 8 }}
           onClick={() =>
             onChange([...rows, { name: "", value: "", enabled: true }])

@@ -8,7 +8,7 @@
 .sidebar,
 .main {
   background: #fff;
-  border: 1px solid #dce5ed;
+  border: 1px solid #dedfd5;
   border-radius: 7px;
   min-width: 0;
   min-height: 0;
@@ -28,7 +28,7 @@
     overflow: auto;
     min-height: 0;
   }
-  button:not(:global(.ant-btn)) {
+  nav button {
     display: block;
     border: 0;
     width: 100%;
@@ -49,20 +49,20 @@
       font-weight: 500;
     }
     small {
-      color: #8393a3;
+      color: #7b8074;
       margin-top: 4px;
     }
     &:hover {
-      background: #f3f7fa;
+      background: #f0f1eb;
     }
     &.active {
-      background: #e5f4f8;
-      color: #116b7c;
+      background: #edf0e4;
+      color: #52613b;
     }
   }
   footer {
     font-size: 12px;
-    color: #8393a3;
+    color: #7b8074;
   }
 }
 .main {
@@ -84,14 +84,14 @@
   flex-shrink: 0;
 }
 .toolbar {
-  border-bottom: 1px solid #edf0f3;
+  border-bottom: 1px solid #e9e9e1;
   padding-bottom: 12px;
 }
 .tablebar,
 .sqlbar,
 .hint,
 .pagination {
-  color: #82909d;
+  color: #7b8074;
   font-size: 12px;
 }
 .editor {
@@ -101,7 +101,7 @@
     14px/1.7 Menlo,
     Monaco,
     monospace;
-  background: #f8fafc;
+  background: #f8f8f4;
   padding: 14px;
   resize: vertical;
 }
@@ -112,4 +112,19 @@
 .pagination {
   margin-top: auto;
   padding-top: 8px;
+}
+
+@media (max-width: 900px) {
+  .page {
+    grid-template-columns: 190px minmax(0, 1fr);
+  }
+  .toolbar,
+  .tablebar,
+  .sqlbar,
+  .pagination {
+    flex-wrap: wrap;
+  }
+  .main {
+    padding: 12px;
+  }
 }

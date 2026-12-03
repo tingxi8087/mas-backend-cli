@@ -1,6 +1,6 @@
 # MAS Backend
 
-一个使用 Bun、TypeScript、Fastify、Drizzle ORM 和 PostgreSQL 的后端脚手架，附带基于 mas-cms 的 React 管理后台。
+一个使用 Bun、TypeScript、Fastify、Drizzle ORM 和 PostgreSQL 的后端脚手架，附带基于 mas-cms 的 React / Paper Ink 管理后台。
 
 默认提供后台账号与角色、前台用户注册登录、权限管理、接口文档与调试、数据库工作台、运行日志和操作审计。目前仅支持 PostgreSQL；鉴权与权限判断由应用执行，不使用 PostgREST 或 PostgreSQL RLS 授权体系。
 

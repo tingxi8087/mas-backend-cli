@@ -1,5 +1,14 @@
 import { forwardRef, useImperativeHandle, useState, useEffect } from "react";
-import { Alert, Button, Form, Input, Modal, Select, message } from "antd";
+import {
+  Alert,
+  Button,
+  Form,
+  Input,
+  Modal,
+  Select,
+  useForm,
+  message,
+} from "paper-ink";
 import { AdminInput, getRoleOptions } from "@/http/services/accounts";
 import styles from "./index.module.less";
 
@@ -34,7 +43,9 @@ const UserFormModal = forwardRef<UserFormModalRef, {}>(
         .then((result) => setRoleOptions(result.items))
         .catch(() => {});
     }, []);
-    const [form] = Form.useForm<AdminInput>();
+    const form = useForm<AdminInput>({
+      defaultValues: { name: "", account: "", roles: [], password: "" },
+    });
     const [config, setConfig] =
       useState<Omit<UserFormModalConfig, "onEvent">>();
     const [saving, setSaving] = useState(false);
@@ -49,8 +60,7 @@ const UserFormModal = forwardRef<UserFormModalRef, {}>(
           setConfig(values);
           setSaving(false);
           setOnEventFn(() => onEvent ?? (() => {}));
-          form.resetFields();
-          form.setFieldsValue(
+          form.reset(
             next.initialValues
               ? structuredClone(next.initialValues)
               : { name: "", account: "", roles: [] },
@@ -64,14 +74,8 @@ const UserFormModal = forwardRef<UserFormModalRef, {}>(
       await onEventFn({ type });
       setConfig(undefined);
     };
-    const save = async () => {
+    const save = async (values: AdminInput) => {
       if (!config || saving) return;
-      let values: AdminInput;
-      try {
-        values = await form.validateFields();
-      } catch {
-        return;
-      }
       setSaving(true);
       try {
         await onEventFn({
@@ -91,16 +95,22 @@ const UserFormModal = forwardRef<UserFormModalRef, {}>(
         title={config?.title || "管理员账号"}
         open={!!config}
         width={520}
-        forceRender
+        destroyOnHidden
         maskClosable={false}
         closable={!saving}
+        keyboard={!saving}
         onCancel={() => void close("closed")}
         footer={
           <>
             <Button disabled={saving} onClick={() => void close("cancel")}>
               取消
             </Button>
-            <Button type="primary" loading={saving} onClick={() => void save()}>
+            <Button
+              type="primary"
+              loading={saving}
+              form="admin-account-editor"
+              htmlType="submit"
+            >
               {config?.okText || "保存"}
             </Button>
           </>
@@ -108,65 +118,65 @@ const UserFormModal = forwardRef<UserFormModalRef, {}>(
       >
         <Form
           form={form}
-          name="admin-account-editor"
-          layout="vertical"
+          id="admin-account-editor"
+          onSubmit={save}
           className={styles.modalForm}
           disabled={saving}
         >
-          <Form.Item
+          <Form.Field
+            form={form}
             name="account"
             label="账号"
-            rules={[
-              { required: true, message: "请输入账号" },
-              {
-                pattern: /^[a-zA-Z][a-zA-Z0-9_]{2,19}$/,
-                message: "3–20 位，以字母开头，可含数字和下划线",
-              },
-            ]}
+            required="请输入账号"
+            validate={(value) =>
+              /^[a-zA-Z][a-zA-Z0-9_]{2,19}$/.test(value)
+                ? undefined
+                : "3–20 位，以字母开头，可含数字和下划线"
+            }
           >
             <Input maxLength={20} placeholder="例如 dev_zhang" />
-          </Form.Item>
-          <Form.Item
+          </Form.Field>
+          <Form.Field
+            form={form}
             name="name"
             label="显示名称"
-            rules={[
-              { required: true, whitespace: true, message: "请输入显示名称" },
-            ]}
+            required="请输入显示名称"
+            validate={(value) => (value.trim() ? undefined : "请输入显示名称")}
           >
             <Input maxLength={30} placeholder="例如 张明" />
-          </Form.Item>
-          <Form.Item
+          </Form.Field>
+          <Form.Field
+            form={form}
             name="roles"
             label="角色"
-            extra="未分配角色的普通账号没有管理权限"
+            help="未分配角色的普通账号没有管理权限"
           >
             <Select
               mode="multiple"
               options={roleOptions}
               placeholder="请选择角色"
             />
-          </Form.Item>
+          </Form.Field>
           {config?.mode === "add" && (
-            <Form.Item
+            <Form.Field
+              form={form}
               name="password"
               label="初始密码"
-              rules={[
-                {
-                  required: true,
-                  min: 12,
-                  max: 128,
-                  message: "请输入 12–128 位密码",
-                },
-              ]}
+              required="请输入密码"
+              validate={(value) =>
+                value && value.length >= 12 && value.length <= 128
+                  ? undefined
+                  : "请输入 12–128 位密码"
+              }
             >
-              <Input.Password autoComplete="new-password" />
-            </Form.Item>
+              <Input type="password" autoComplete="new-password" />
+            </Form.Field>
           )}
 
           <Alert
             type="info"
             showIcon
-            message="账号用于登录开发控制台，角色控制其访问范围。"
+            title="账号用于登录开发控制台，角色控制其访问范围。"
           />
         </Form>
       </Modal>

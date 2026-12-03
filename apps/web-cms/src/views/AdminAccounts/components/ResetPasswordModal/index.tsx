@@ -1,5 +1,5 @@
 import { forwardRef, useImperativeHandle, useState } from "react";
-import { Alert, Form, Input, Modal } from "antd";
+import { Alert, Button, Form, Input, Modal, useForm } from "paper-ink";
 import { resetAdminPassword } from "@/http/services/accounts";
 import { authStore, clearSession } from "@/http/authSession";
 /** 密码重置交互事件。 */
@@ -16,7 +16,7 @@ export interface ResetPasswordModalRef {
 }
 const ResetPasswordModal = forwardRef<ResetPasswordModalRef, {}>(
   function ResetPasswordModal(_, ref) {
-    const [form] = Form.useForm<{ password: string; confirm: string }>();
+    const form = useForm({ defaultValues: { password: "", confirm: "" } });
     const [config, setConfig] =
       useState<Omit<ResetPasswordModalConfig, "onEvent">>();
     const [saving, setSaving] = useState(false);
@@ -30,26 +30,20 @@ const ResetPasswordModal = forwardRef<ResetPasswordModalRef, {}>(
           const { onEvent, ...data } = next;
           setConfig(data);
           setSaving(false);
-          form.resetFields();
+          form.reset({ password: "", confirm: "" });
           setOnEventFn(() => onEvent ?? (() => {}));
         },
       }),
       [form],
     );
-    const save = async () => {
+    const save = async (values: { password: string; confirm: string }) => {
       if (!config || saving) return;
-      let values: { password: string };
-      try {
-        values = await form.validateFields();
-      } catch {
-        return;
-      }
       setSaving(true);
       try {
         await resetAdminPassword(config.id, values.password);
         await onEventFn({ type: "success" });
         setConfig(undefined);
-        form.resetFields();
+        form.reset({ password: "", confirm: "" });
         if (config.id === authStore.$.admin?.id) {
           clearSession();
           window.location.hash = "/login";
@@ -64,59 +58,63 @@ const ResetPasswordModal = forwardRef<ResetPasswordModalRef, {}>(
       <Modal
         title={`重置密码 · ${config?.account ?? ""}`}
         open={!!config}
-        forceRender
-        confirmLoading={saving}
+        destroyOnHidden
         maskClosable={false}
         closable={!saving}
-        cancelButtonProps={{ disabled: saving }}
-        onOk={() => void save()}
+        keyboard={!saving}
+        footer={
+          <Button
+            type="primary"
+            form="reset-admin-password"
+            htmlType="submit"
+            loading={saving}
+          >
+            保存
+          </Button>
+        }
         onCancel={async () => {
+          if (saving) return;
           await onEventFn({ type: "closed" });
           setConfig(undefined);
-          form.resetFields();
+          form.reset({ password: "", confirm: "" });
         }}
       >
         <Alert
           type="warning"
           showIcon
-          message="保存后立即撤销该账号的全部登录会话。"
+          title="保存后立即撤销该账号的全部登录会话。"
         />
         <Form
           form={form}
-          layout="vertical"
+          id="reset-admin-password"
+          onSubmit={save}
           disabled={saving}
           style={{ marginTop: 16 }}
         >
-          <Form.Item
+          <Form.Field
+            form={form}
             name="password"
             label="新密码"
-            rules={[
-              {
-                required: true,
-                min: 12,
-                max: 128,
-                message: "请输入 12–128 位密码",
-              },
-            ]}
+            required="请输入密码"
+            validate={(value) =>
+              value.length >= 12 && value.length <= 128
+                ? undefined
+                : "请输入 12–128 位密码"
+            }
           >
-            <Input.Password autoComplete="new-password" />
-          </Form.Item>
-          <Form.Item
+            <Input type="password" autoComplete="new-password" />
+          </Form.Field>
+          <Form.Field
+            form={form}
             name="confirm"
             label="确认密码"
-            dependencies={["password"]}
-            rules={[
-              { required: true },
-              ({ getFieldValue }) => ({
-                validator: (_, value) =>
-                  value === getFieldValue("password")
-                    ? Promise.resolve()
-                    : Promise.reject(new Error("两次密码不一致")),
-              }),
-            ]}
+            required="请确认密码"
+            validate={(value, context) =>
+              value === context.values.password ? undefined : "两次密码不一致"
+            }
           >
-            <Input.Password autoComplete="new-password" />
-          </Form.Item>
+            <Input type="password" autoComplete="new-password" />
+          </Form.Field>
         </Form>
       </Modal>
     );

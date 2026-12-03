@@ -1,20 +1,9 @@
 .page {
   min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   padding: 32px;
-  background:
-    linear-gradient(135deg, rgba(0, 21, 41, 0.08), rgba(0, 0, 0, 0) 32%),
-    repeating-linear-gradient(
-      90deg,
-      rgba(0, 21, 41, 0.04) 0,
-      rgba(0, 21, 41, 0.04) 1px,
-      transparent 1px,
-      transparent 32px
-    ),
-    #eef1f4;
+  background: #f3f2ed;
   box-sizing: border-box;
 }
 
@@ -24,40 +13,31 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 400px;
   overflow: hidden;
-  background: #fff;
-  border: 1px solid rgba(0, 21, 41, 0.08);
-  box-shadow: 0 24px 64px rgba(0, 21, 41, 0.12);
+  background: #fafaf8;
+  border: 1px solid #dcdcd3;
+  border-radius: 12px;
+  box-shadow: 0 16px 48px rgba(41, 43, 37, 0.07);
 }
 
 .brandPanel {
-  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   padding: 48px;
-  color: #fff;
-  background:
-    linear-gradient(145deg, rgba(0, 21, 41, 0.96), rgba(28, 69, 92, 0.96)),
-    repeating-linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.08) 0,
-      rgba(255, 255, 255, 0.08) 1px,
-      transparent 1px,
-      transparent 24px
-    );
+  color: #292b25;
+  background: #e9e9e0;
+  border-right: 1px solid #dcdcd3;
   box-sizing: border-box;
 }
-
-
 
 .brandMark {
   width: 56px;
   height: 56px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.32);
-  background: rgba(255, 255, 255, 0.12);
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #292b25;
+  color: #fafaf8;
   font-size: 24px;
   font-weight: 700;
 }
@@ -70,25 +50,23 @@
 
 .brandLine {
   margin-top: 8px;
-  color: rgba(255, 255, 255, 0.72);
+  color: #727569;
   font-size: 14px;
 }
 
 .formPanel {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  gap: 20px;
   padding: 48px;
   box-sizing: border-box;
 }
 
-.formHeader {
-  margin-bottom: 32px;
-}
-
 .title {
   margin: 0;
-  color: #1f2933;
+  color: #292b25;
   font-size: 28px;
   line-height: 1.2;
   font-weight: 700;
@@ -96,50 +74,34 @@
 
 .subTitle {
   margin: 8px 0 0;
-  color: #667085;
+  color: #727569;
   font-size: 14px;
 }
 
 .form {
-  :global {
-    .ant-form-item {
-      margin-bottom: 16px;
-    }
-
-    .ant-form-item:last-child {
-      margin-bottom: 0;
-    }
-
-    .ant-input-affix-wrapper,
-    .ant-btn {
-      height: 40px;
-    }
-  }
+  display: grid;
+  gap: 16px;
 }
 
 @media (max-width: 760px) {
   .page {
     padding: 16px;
   }
-
   .shell {
     min-height: auto;
     grid-template-columns: 1fr;
   }
-
   .brandPanel {
-    min-height: 160px;
-    padding: 32px;
+    min-height: 180px;
+    padding: 24px;
+    gap: 24px;
+    border-right: 0;
+    border-bottom: 1px solid #dcdcd3;
   }
-
-  .brandPanel::after {
-    right: 32px;
-    bottom: 32px;
-    width: 80px;
-    height: 80px;
+  .brandName {
+    font-size: 24px;
   }
-
   .formPanel {
-    padding: 32px;
+    padding: 24px;
   }
 }

@@ -5,12 +5,12 @@ import RoleManage from "@/views/RoleManage";
 import RuntimeLogs from "@/views/RuntimeLogs";
 import AuditLogs from "@/views/AuditLogs";
 import {
-  AppstoreOutlined,
-  UserOutlined,
-  CodeOutlined,
-  DatabaseOutlined,
-  SafetyOutlined,
-} from "@ant-design/icons";
+  IconLayoutGrid,
+  IconUser,
+  IconCode,
+  IconDatabase,
+  IconShield,
+} from "paper-ink/icons";
 import { Navigate, createHashRouter } from "react-router-dom";
 import { wrapRoutesWithAuth } from "@/.utils/access";
 import { getReactRouter, useLayout } from "@/.utils/routerRender";
@@ -29,25 +29,25 @@ const Router: MasRouter = [
   {
     path: "/system",
     label: "系统管理",
-    icon: <SafetyOutlined aria-hidden />,
+    icon: <IconShield aria-hidden />,
     children: [
       {
         path: "/system/access",
         label: "权限管理",
-        icon: <SafetyOutlined aria-hidden />,
+        icon: <IconShield aria-hidden />,
         children: [
           {
             path: "/admin/users",
             label: "管理员账号",
             access: "user:read",
-            icon: <AppstoreOutlined aria-hidden />,
+            icon: <IconLayoutGrid aria-hidden />,
             element: <AdminAccounts />,
           },
           {
             path: "/admin/roles",
             label: "角色与权限",
             access: "role:read",
-            icon: <SafetyOutlined aria-hidden />,
+            icon: <IconShield aria-hidden />,
             element: <RoleManage />,
           },
         ],
@@ -55,34 +55,34 @@ const Router: MasRouter = [
       {
         path: "/system/tools",
         label: "开发工具",
-        icon: <CodeOutlined aria-hidden />,
+        icon: <IconCode aria-hidden />,
         children: [
           {
             path: "/database",
             label: "数据库",
             access: "system:super-admin",
-            icon: <DatabaseOutlined aria-hidden />,
+            icon: <IconDatabase aria-hidden />,
             element: <Database />,
           },
           {
             path: "/api-debug",
             label: "接口调试",
             access: "api:read",
-            icon: <CodeOutlined aria-hidden />,
+            icon: <IconCode aria-hidden />,
             element: <ApiDebug />,
           },
           {
             path: "/admin/logs",
             label: "运行日志",
             access: "log:read",
-            icon: <DatabaseOutlined aria-hidden />,
+            icon: <IconDatabase aria-hidden />,
             element: <RuntimeLogs />,
           },
           {
             path: "/admin/audit",
             label: "操作审计",
             access: "audit:read",
-            icon: <CodeOutlined aria-hidden />,
+            icon: <IconCode aria-hidden />,
             element: <AuditLogs />,
           },
         ],
@@ -93,7 +93,7 @@ const Router: MasRouter = [
     path: "/app-users",
     label: "前台用户管理",
     access: "app-user:read",
-    icon: <UserOutlined aria-hidden />,
+    icon: <IconUser aria-hidden />,
     element: <AppUsers />,
   },
   {

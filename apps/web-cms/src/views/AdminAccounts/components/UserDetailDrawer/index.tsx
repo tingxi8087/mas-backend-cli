@@ -1,4 +1,4 @@
-import { Badge, Descriptions, Drawer, Tag } from "antd";
+import { Badge, Descriptions, Drawer, Tag } from "paper-ink";
 import { AdminAccount } from "@/http/services/accounts";
 export default function UserDetailDrawer({
   user,

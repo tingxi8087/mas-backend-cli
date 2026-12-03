@@ -7,9 +7,11 @@ import {
   Form,
   Input,
   Select,
-  Space,
+  Inline,
   message,
-} from "antd";
+  TextArea,
+  useForm,
+} from "paper-ink";
 import {
   getAppRoleOptions,
   type AppUser,
@@ -31,7 +33,16 @@ export interface UserFormRef {
 type Values = Omit<AppUserInput, "metadata"> & { metadataText: string };
 const UserFormDrawer = forwardRef<UserFormRef, {}>(
   function UserFormDrawer(_, ref) {
-    const [form] = Form.useForm<Values>();
+    const form = useForm<Values>({
+      defaultValues: {
+        account: "",
+        nickname: "",
+        avatar: "",
+        roles: [],
+        password: "",
+        metadataText: "{}",
+      },
+    });
     const [visible, setVisible] = useState(false);
     const [user, setUser] = useState<AppUser>();
     const [mode, setMode] = useState<"edit" | "password" | "view">("edit");
@@ -53,8 +64,8 @@ const UserFormDrawer = forwardRef<UserFormRef, {}>(
           setRolesError(false);
           setRoleOptions([]);
           setOnEventFn(() => config.onEvent ?? (() => {}));
-          form.resetFields();
-          form.setFieldsValue({
+          form.reset({
+            password: "",
             account: config.user?.account ?? "",
             nickname: config.user?.nickname ?? "",
             avatar: config.user?.avatar ?? "",
@@ -74,14 +85,8 @@ const UserFormDrawer = forwardRef<UserFormRef, {}>(
       await onEventFn({ type: "cancel" });
       setVisible(false);
     };
-    const save = async () => {
-      if (saving) return;
-      let values: Values;
-      try {
-        values = await form.validateFields();
-      } catch {
-        return;
-      }
+    const save = async (values: Values) => {
+      if (saving || mode === "view") return;
       setSaving(true);
       try {
         if (mode === "password") {
@@ -92,11 +97,15 @@ const UserFormDrawer = forwardRef<UserFormRef, {}>(
             password: values.password,
           });
         } else {
-          const { metadataText, ...input } = values;
+          const { metadataText, password, ...input } = values;
           await onEventFn({
             type: "save",
             id: user?.id,
-            values: { ...input, metadata: JSON.parse(metadataText) },
+            values: {
+              ...input,
+              ...(!user ? { password } : {}),
+              metadata: JSON.parse(metadataText),
+            },
           });
         }
         setVisible(false);
@@ -109,7 +118,7 @@ const UserFormDrawer = forwardRef<UserFormRef, {}>(
     return (
       <Drawer
         open={visible}
-        forceRender
+        destroyOnHidden
         width={560}
         title={
           mode === "password"
@@ -122,9 +131,10 @@ const UserFormDrawer = forwardRef<UserFormRef, {}>(
         }
         onClose={() => void close()}
         closable={!saving}
+        keyboard={!saving}
         maskClosable={false}
         footer={
-          <Space style={{ display: "flex", justifyContent: "flex-end" }}>
+          <Inline style={{ display: "flex", justifyContent: "flex-end" }}>
             <Button disabled={saving} onClick={() => void close()}>
               关闭
             </Button>
@@ -133,115 +143,113 @@ const UserFormDrawer = forwardRef<UserFormRef, {}>(
                 type="primary"
                 loading={saving}
                 disabled={mode === "edit" && rolesError}
-                onClick={() => void save()}
+                form="app-user-editor"
+                htmlType="submit"
               >
                 保存
               </Button>
             )}
-          </Space>
+          </Inline>
         }
       >
         <Form
           form={form}
-          layout="vertical"
+          id="app-user-editor"
+          onSubmit={save}
           disabled={saving || mode === "view"}
         >
           {mode === "password" ? (
             <Alert
               type="warning"
               showIcon
-              message={`重置 ${user?.account} 的密码后，该用户全部会话将失效。`}
+              title={`重置 ${user?.account} 的密码后，该用户全部会话将失效。`}
               style={{ marginBottom: 16 }}
             />
           ) : (
             <>
-              <Form.Item
+              <Form.Field
+                form={form}
                 name="account"
                 label="登录账号"
-                rules={[
-                  {
-                    required: true,
-                    pattern: /^[a-zA-Z][a-zA-Z0-9_]{2,63}$/,
-                    message: "3–64 位字母、数字、下划线，以字母开头",
-                  },
-                ]}
+                required="请输入账号"
+                validate={(value) =>
+                  /^[a-zA-Z][a-zA-Z0-9_]{2,63}$/.test(value)
+                    ? undefined
+                    : "3–64 位字母、数字、下划线，以字母开头"
+                }
               >
                 <Input autoComplete="off" maxLength={64} />
-              </Form.Item>
-              <Form.Item name="nickname" label="昵称">
+              </Form.Field>
+              <Form.Field form={form} name="nickname" label="昵称">
                 <Input maxLength={64} />
-              </Form.Item>
-              <Form.Item
+              </Form.Field>
+              <Form.Field
+                form={form}
                 name="avatar"
                 label="头像地址"
-                rules={[
-                  {
-                    pattern: /^(https?:\/\/[^\s]+|\/[^/\s][^\s]*|)$/,
-                    message: "请输入 HTTP(S) 地址或站内路径",
-                  },
-                ]}
+                validate={(value) =>
+                  /^(https?:\/\/[^\s]+|\/[^/\s][^\s]*|)$/.test(value ?? "")
+                    ? undefined
+                    : "请输入 HTTP(S) 地址或站内路径"
+                }
               >
                 <Input maxLength={1000} placeholder="https:// 或 /public/..." />
-              </Form.Item>
+              </Form.Field>
             </>
           )}
           {(!user || mode === "password") && (
-            <Form.Item
+            <Form.Field
+              form={form}
               name="password"
               label={mode === "password" ? "新密码" : "初始密码"}
-              rules={[
-                {
-                  required: true,
-                  min: 12,
-                  max: 128,
-                  message: "密码长度为 12–128 位",
-                },
-              ]}
+              required="请输入密码"
+              validate={(value) =>
+                value && value.length >= 12 && value.length <= 128
+                  ? undefined
+                  : "密码长度为 12–128 位"
+              }
             >
-              <Input.Password autoComplete="new-password" />
-            </Form.Item>
+              <Input type="password" autoComplete="new-password" />
+            </Form.Field>
           )}
           {mode !== "password" && (
             <>
-              <Form.Item name="roles" label="前台角色">
+              <Form.Field form={form} name="roles" label="前台角色">
                 <Select
                   mode="multiple"
                   options={roleOptions}
                   placeholder="可不分配角色"
                 />
-              </Form.Item>
+              </Form.Field>
               {rolesError && (
-                <Alert type="error" message="角色加载失败，请关闭后重试" />
+                <Alert type="error" title="角色加载失败，请关闭后重试" />
               )}
-              <Divider orientation="left">额外资料</Divider>
-              <Form.Item
+              <Divider titlePlacement="start">额外资料</Divider>
+              <Form.Field
+                form={form}
                 name="metadataText"
                 label="JSON 资料"
-                extra="仅保存资料，不用于设置角色、权限或账号状态。"
-                rules={[
-                  {
-                    validator: async (_, value: string) => {
-                      try {
-                        const data: unknown = JSON.parse(value);
-                        if (
-                          !data ||
-                          typeof data !== "object" ||
-                          Array.isArray(data)
-                        )
-                          throw new Error();
-                      } catch {
-                        throw new Error("请输入有效的 JSON 对象，例如 {}。");
-                      }
-                    },
-                  },
-                ]}
+                help="仅保存资料，不用于设置角色、权限或账号状态。"
+                validate={(value) => {
+                  try {
+                    const data: unknown = JSON.parse(value);
+                    if (
+                      !data ||
+                      typeof data !== "object" ||
+                      Array.isArray(data)
+                    )
+                      throw new Error();
+                  } catch {
+                    return "请输入有效的 JSON 对象，例如 {}。";
+                  }
+                }}
               >
-                <Input.TextArea
+                <TextArea
                   rows={8}
                   spellCheck={false}
                   style={{ fontFamily: "monospace" }}
                 />
-              </Form.Item>
+              </Form.Field>
             </>
           )}
         </Form>

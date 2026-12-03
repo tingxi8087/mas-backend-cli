@@ -1,7 +1,8 @@
 import { RouteObject } from "react-router-dom";
 import Layout from "@/layout/Layout";
 import { aceessControll } from "./access";
-import { ItemType, MenuItemType } from "antd/es/menu/interface";
+import type { MenuLeafItem, MenuSubMenuItem } from "paper-ink/menu";
+type RouteMenuItem = MenuLeafItem | (Omit<MenuSubMenuItem, "children"> & { children: RouteMenuItem[] });
 
 export const getReactRouterChildren: (
   masRouter: MasRouter,
@@ -34,7 +35,7 @@ export const getReactRouter = (masRouter: MasRouter) => {
 export const getMenuRouter: (
   masRouter: MasRouter,
   showHideMenu?: boolean
-) => ItemType<MenuItemType>[] = (masRouter, showHideMenu = false) => {
+) => RouteMenuItem[] = (masRouter, showHideMenu = false) => {
   return masRouter
     .filter(
       (route) =>
@@ -55,7 +56,8 @@ export const getMenuRouter: (
         children: newChildren,
         disabled,
       };
-    });
+    })
+    .filter(item => !item.children || item.children.length > 0);
 };
 export const useLayout: (router: MasRouter) => MasRouter = (router) => {
   return [

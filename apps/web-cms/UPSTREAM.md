@@ -2,10 +2,10 @@
 
 - 仓库：https://github.com/tingxi8087/mas-cms
 - 分支：main
-- 提交：3e6404b4902cfa5db4bf97b1dabefe89e1b91c98
-- 重新导入日期：2026-09-17
+- 提交：515b38cdf61638e2cd665bd2c23b13e2ca68230d
+- 重新导入日期：2026-12-03
 
-删除旧 apps/web-cms 后由此提交完整复制，排除 Git 元数据、依赖、产物、环境文件与其他锁文件。独立的本地 mas-cms 项目未修改。
+以此提交升级 Paper Ink 布局、公共组件和演示参考，手动保留真实业务、认证和部署配置；不导入上游演示授权逻辑。独立的本地 mas-cms 项目未修改。
 
 保留上游布局、样式、公共组件和 hooks。开发约定与复用入口已合并到本目录 AGENTS.md，以当前项目为准。适配 Bun workspace 和 /web-cms/ 部署路径。AdminAccounts、RoleManage、RuntimeLogs、AuditLogs 已接入真实后端；上游 UserCurd 和演示代码保留但不注册路由。
 

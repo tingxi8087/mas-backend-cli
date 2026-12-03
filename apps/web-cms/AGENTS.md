@@ -28,12 +28,12 @@ UserCurd、ChartExamples 等上游演示源码可供参考，但没有注册为�
 
 ## 目录与技术栈
 
-- 使用现有 React、TypeScript、Vite、Ant Design、Hash Router、Less/CSS Modules 和 e-boxes。不为个人偏好换库。
+- 使用现有 React、TypeScript、Vite、Paper Ink、Hash Router、Less/CSS Modules 和 e-boxes。不为个人偏好换库。
 - 页面采用 `src/views/PageName/index.tsx`，页面私有组件放该页面的 `components/`；布局私有组件放 `src/layout/components/`。
 - 组件采用 `ComponentName/index.tsx` 和 `index.module.less`。真正跨页面、业务无关的能力才放 `src/components/`，不要提前抽象业务框架。
 - 页面和组件目录用 PascalCase，hooks 用 `useXxx.ts`；已有工具命名保留。跨模块使用 `@/`，邻近私有文件可使用相对路径。
 - 路由与菜单元数据放 `src/router/`，请求放 `src/http/services/`。沿用客户端及拦截器，不在页面新建 axios 实例。
-- 图标沿用 `@ant-design/icons`，日期优先 dayjs，工具先查现有依赖。样式跟随组件，全局样式只处理真正全局需求。
+- 图标沿用 `paper-ink/icons`，日期优先 dayjs，工具先查现有依赖。样式跟随组件，全局样式只处理真正全局需求。
 
 ## 页面与组件
 
@@ -42,7 +42,7 @@ UserCurd、ChartExamples 等上游演示源码可供参考，但没有注册为�
 - 查询使用 SearchTableForm，分页和刷新使用 useBasePageTable，不再维护第二份分页、loading 或请求状态。
 - 使用 useTableChecked 时，行数据 `_checked` 是选中状态唯一来源，从中派生 ID 和数量，不再保存平行的 selected state。
 - 表格高度复用 useElementBottomDistance，按实际工具栏和分页预留高度，检查窄屏及纵向溢出。不要重复创建 ResizeObserver。
-- 现有封装能满足需求时直接用；否则组合 Ant Design 的 Table、Form、Drawer、Modal、Tabs、Descriptions 等。不为基础组件增加单纯透传包装。
+- 现有封装能满足需求时直接用；否则组合 Paper Ink 的 Table、Form、Drawer、Modal、Tabs、Descriptions 等。不为基础组件增加单纯透传包装。
 - 优先组件公开 API、主题 token 和局部样式，不依赖易变的内部 DOM 做大范围覆盖。新组件需有明确缺口和真实复用需求。
 - 公共组件通过 props 接收数据及回调，不依赖某张业务表、页面 store、特定接口或 Mock。命令式弹窗按下面约定处理。
 - 图表 EChart 仅负责初始化、配置更新、尺寸适配和销毁；数据获取留在页面。新增图表类型需检查按需注册，并提供可访问名称。
@@ -77,7 +77,7 @@ type EditorEvent =
 - 请求、认证存储和错误处理复用 `src/http`；组件不要自行处理另一套 token。
 - 菜单及按钮复用 useAccess、Access 和路由权限机制。后端仍需鉴权，前端隐藏不能替代接口授权。
 - 前台用户管理是管理员操作页面，不是前台登录页。后台角色和前台角色的筛选必须保留；metadata 只作为额外资料，不能控制界面授权。
-- 查询、保存失败有可见反馈；校验、loading、空数据、危险操作确认使用已有 Ant Design 能力，不另造一套提示框架。
+- 查询、保存失败有可见反馈；校验、loading、空数据、危险操作确认使用已有 Paper Ink 能力，不另造一套提示框架。
 
 ## 验收与维护
 
@@ -87,3 +87,5 @@ type EditorEvent =
 - 页面交互变更用真实后台接口进行浏览器验收；包括新建、编辑、失败校验、权限和刷新持久化。回归入口为 `test:e2e:debug`，独立库设置见根 README。
 - 发布、资源路径或路由变动执行 `bun run build`，检查窄屏、滚动条、抽屉及键盘操作。不要因测试需要修改用户使用中的预览端口或停止其进程。
 - 删除 Markdown 时搜索 `?raw` 导入和文档链接，防止保留的演示源码出现悬空引用。
+
+新版基础组件用法见 [复用指南](docs/reuse-guide.md)。Paper Ink 使用公开类型与 API；查询条件采用 SearchField 的 control/value/emptyValues/onSearch，表单使用 useForm 和 Form.Field。保留真实登录、Bearer/Cookie/CSRF 和服务端权限，不引入上游演示授权初始化。
