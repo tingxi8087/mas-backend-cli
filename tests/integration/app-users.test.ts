@@ -31,7 +31,7 @@ suite("front and back office identity boundaries", () => {
     WEB_CMS_DIST: "tests/fixtures/web-cms",
     LOG_LEVEL: "silent",
     AUTH_TRANSPORT: "bearer",
-    PUBLIC_ORIGIN: "http://127.0.0.1:5173",
+    PUBLIC_ORIGIN: "http://127.0.0.1:18102",
   });
   let app: Awaited<ReturnType<typeof buildApp>>;
   let adminToken: string;

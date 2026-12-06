@@ -22,7 +22,7 @@ bun run db:migrate
 bun run dev
 ```
 
-- 后台页面：<http://127.0.0.1:5173/>
+- 后台页面：<http://127.0.0.1:18102/>
 - 后端地址：<http://127.0.0.1:9811>
 - 健康检查：`GET /api/health`，会实际检查数据库连接。
 - 默认超管：`admin / 123456`，用于本地开发；对外部署前设置自己的初始密码。
@@ -97,15 +97,15 @@ deploy/                            # 部署配置示例
 
 配置项、默认值、枚举和范围以 [.env.example](.env.example) 为准，实际校验在 [env.ts](system/server/src/config/env.ts)。
 
-| 场景            | 配置关系                                                                                                                   |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| 修改后端端口    | 同时修改 `PORT` 与 Vite 的 `API_PROXY_TARGET`                                                                              |
-| 开发后台        | Vite 提供 5173 页面，只代理 `/api`；不使用 `WEB_CMS_PATH`                                                                  |
-| Cookie 来源校验 | `PUBLIC_ORIGIN` 填浏览器来源，例如 `http://127.0.0.1:5173`，不带路径；它不是 CORS 白名单，前台 Cookie 写请求也使用这一来源 |
-| 跨域请求        | `CORS_ORIGINS` 是显式来源白名单；使用 Vite 代理或同源部署时通常留空                                                        |
-| 预发 / 正式     | `APP_ENV=staging` / `production`，后端自动挂载构建后的后台，默认 `/web-cms/`                                               |
-| 后台路径        | `WEB_CMS_PATH` 在部署环境生效；修改后重启后端，无需重新构建前端                                                            |
-| 公开文件        | `STATIC_DIR=public` 存文件，`STATIC_PATH=/public` 是 URL 前缀；无需登录，不提供上传接口                                    |
+| 场景            | 配置关系                                                                                                                    |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| 修改后端端口    | 同时修改 `PORT` 与 Vite 的 `API_PROXY_TARGET`                                                                               |
+| 开发后台        | Vite 提供 18102 页面，只代理 `/api`；不使用 `WEB_CMS_PATH`                                                                  |
+| Cookie 来源校验 | `PUBLIC_ORIGIN` 填浏览器来源，例如 `http://127.0.0.1:18102`，不带路径；它不是 CORS 白名单，前台 Cookie 写请求也使用这一来源 |
+| 跨域请求        | `CORS_ORIGINS` 是显式来源白名单；使用 Vite 代理或同源部署时通常留空                                                         |
+| 预发 / 正式     | `APP_ENV=staging` / `production`，后端自动挂载构建后的后台，默认 `/web-cms/`                                                |
+| 后台路径        | `WEB_CMS_PATH` 在部署环境生效；修改后重启后端，无需重新构建前端                                                             |
+| 公开文件        | `STATIC_DIR=public` 存文件，`STATIC_PATH=/public` 是 URL 前缀；无需登录，不提供上传接口                                     |
 
 例如 `public/images/logo.png` 可从后端 `/public/images/logo.png` 读取。目录启动时自动创建；隐藏文件、目录外文件和目录列表不可访问。更改静态目录后自行维护 Git 忽略与文件备份。
 
@@ -200,7 +200,7 @@ DATABASE_URL=postgresql://user:password@127.0.0.1:5432/mas_browser_test AUTH_TRA
 
 - **缺少数据库表 / 42P01**：首次拉取执行 `bun run db:migrate`；重置后迁移目录为空时执行 `bun run db:sync`。
 - **修改 ADMIN_PASSWORD 没生效**：初始化配置不会覆盖已有超管，需通过账号密码功能修改。
-- **预发或正式环境提示后台产物缺失**：先运行 `bun run build`；开发环境使用 5173。
+- **预发或正式环境提示后台产物缺失**：先运行 `bun run build`；开发环境使用 18102。
 - **Cookie 写请求 403**：检查 `PUBLIC_ORIGIN`、浏览器实际来源和 `X-CSRF-Token`，不要用 CORS 白名单替代来源校验。
 - **测试通过但数据库功能不确定**：检查测试输出是否 skipped，并在独立测试库运行集成测试。
 

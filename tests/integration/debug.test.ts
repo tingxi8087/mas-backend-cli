@@ -262,7 +262,7 @@ suite("API debugger authentication and production controls", () => {
     const instance = await buildApp(
       config({
         AUTH_TRANSPORT: "cookie",
-        PUBLIC_ORIGIN: "http://127.0.0.1:5173",
+        PUBLIC_ORIGIN: "http://127.0.0.1:18102",
       }),
       { logger: false },
     );
@@ -270,14 +270,14 @@ suite("API debugger authentication and production controls", () => {
     const login = await instance.inject({
       method: "POST",
       url: "/api/auth/login",
-      headers: { origin: "http://127.0.0.1:5173" },
+      headers: { origin: "http://127.0.0.1:18102" },
       payload: { account: `${prefix}_root`, password },
     });
     expect(login.statusCode).toBe(200);
     const cookie = String(login.headers["set-cookie"]).split(";")[0]!;
     const headers = {
       cookie,
-      origin: "http://127.0.0.1:5173",
+      origin: "http://127.0.0.1:18102",
       "x-csrf-token": login.json().csrfToken,
     };
     const payload = {

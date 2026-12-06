@@ -19,7 +19,7 @@ export default defineConfig(({ mode, command }) => {
     },
     server: {
       host: "127.0.0.1",
-      port: 5173,
+      port: 18102,
       strictPort: true,
       proxy: {
         "/api": {
