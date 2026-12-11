@@ -54,6 +54,8 @@ export default function ApiDebug() {
   const bodyEditor = useRef<JsonEditorRef>(null);
   const resource = useResource(loadDebug, []);
   const canDebug = useAccess("api:debug");
+  const catalogToggle = useRef<HTMLButtonElement>(null);
+  const [catalogOpen, setCatalogOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [method, setMethod] = useState("");
   const [selected, setSelected] = useState<Endpoint>();
@@ -110,6 +112,8 @@ export default function ApiDebug() {
     sequence.current++;
     controller.current?.abort();
     setLoading(false);
+    if (catalogOpen) catalogToggle.current?.focus();
+    setCatalogOpen(false);
     setSelected(endpoint);
     setReplacement(undefined);
     setRequestTab(
@@ -326,8 +330,18 @@ export default function ApiDebug() {
     </Popconfirm>
   );
   return (
-    <div className={styles.page}>
-      <aside className={styles.catalog}>
+    <div className={styles.page} data-catalog-open={catalogOpen}>
+      <Button
+        ref={catalogToggle}
+        className={styles.catalogToggle}
+        size="small"
+        aria-expanded={catalogOpen}
+        aria-controls="apidebug-catalog"
+        onClick={() => setCatalogOpen((open) => !open)}
+      >
+        {catalogOpen ? "收起接口目录" : "展开接口目录"}
+      </Button>
+      <aside id="apidebug-catalog" className={styles.catalog}>
         <div className={styles.filters}>
           <div className={styles.catalogTitle}>
             <strong>
@@ -428,7 +442,7 @@ export default function ApiDebug() {
               </Tooltip>
             )}
           </div>
-          <Inline gap={8}>
+          <Inline gap={8} wrap>
             <Segmented
               value={view}
               onChange={(v) => {

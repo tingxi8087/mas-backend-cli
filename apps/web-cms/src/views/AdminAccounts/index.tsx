@@ -287,11 +287,13 @@ export default function AdminAccounts() {
               },
             }}
           >
-            <Button type="link" size="small">
-              <>
-                更多
-                <IconChevronDown aria-hidden />
-              </>
+            <Button
+              type="link"
+              size="small"
+              icon={<IconChevronDown size={14} aria-hidden />}
+              iconPlacement="end"
+            >
+              更多
             </Button>
           </Dropdown>
         </Inline>
@@ -392,7 +394,7 @@ export default function AdminAccounts() {
               data={table.tableData}
               loading={table.loading || busy}
               size="small"
-              scroll={{ x: 1100, y: tableScrollY }}
+              scroll={{ x: "max(100%, 1100px)", y: tableScrollY }}
               rowSelectable={(row) => !row.isSuperAdmin}
               selection={{
                 checkedIds,

@@ -130,7 +130,10 @@ export default function AppUsers() {
           rowKey="id"
           data={table.tableData}
           loading={table.loading}
-          scroll={{ x: 1150, y: Math.max(80, Math.floor(distance - 94)) }}
+          scroll={{
+            x: "max(100%, 1150px)",
+            y: Math.max(80, Math.floor(distance - 94)),
+          }}
           columns={[
             { title: "账号", dataIndex: "account", width: 170 },
             { title: "昵称", dataIndex: "nickname", width: 150 },

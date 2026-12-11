@@ -52,6 +52,8 @@ const quote = (value: string) => '"' + value.replace(/"/g, '""') + '"';
 export default function Database() {
   const catalog = useResource(loadDatabase, []);
   const [selected, setSelected] = useState<DatabaseTable>();
+  const catalogToggle = useRef<HTMLButtonElement>(null);
+  const [catalogOpen, setCatalogOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState("数据");
   const [sql, setSql] = useState(
@@ -110,6 +112,8 @@ export default function Database() {
     }
   };
   const choose = (item: DatabaseTable) => {
+    if (catalogOpen) catalogToggle.current?.focus();
+    setCatalogOpen(false);
     setSelected(item);
     table.setPageNum(1);
     setTab("数据");
@@ -129,8 +133,18 @@ export default function Database() {
     render: (_: unknown, row: DataRow) => cell(row.values[index]),
   }));
   return (
-    <div className={styles.page}>
-      <aside className={styles.sidebar}>
+    <div className={styles.page} data-catalog-open={catalogOpen}>
+      <Button
+        ref={catalogToggle}
+        className={styles.catalogToggle}
+        size="small"
+        aria-expanded={catalogOpen}
+        aria-controls="database-catalog"
+        onClick={() => setCatalogOpen((open) => !open)}
+      >
+        {catalogOpen ? "收起数据表目录" : "展开数据表目录"}
+      </Button>
+      <aside id="database-catalog" className={styles.sidebar}>
         <header>
           <strong>
             <IconDatabase /> 数据表
@@ -291,7 +305,6 @@ export default function Database() {
                   }))}
                   data={result.rows.map((values, key) => ({ key, values }))}
                   scroll={{
-                    x: "max-content",
                     y: Math.max(100, distance - 105),
                   }}
 
@@ -349,7 +362,6 @@ export default function Database() {
                   data={table.tableData.map((values, key) => ({ key, values }))}
 
                   scroll={{
-                    x: "max-content",
                     y: Math.max(120, distance - 140),
                   }}
                 />

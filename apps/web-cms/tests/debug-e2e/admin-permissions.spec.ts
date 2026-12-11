@@ -53,6 +53,29 @@ test("管理员 CRUD、分组授权、受限身份与超级管理员保护", asy
   await page.getByRole("form", { name: "查询条件" }).getByRole("textbox", { name: "账号", exact: true }).fill(adminAccount);
   await page.getByRole("button", { name: /^查\s*询$/ }).click();
   const superRow = page.getByRole("row").filter({ has: page.getByRole("cell", { name: adminAccount, exact: true }) });
+  const accountsTable = page.getByRole("table").filter({ has: superRow });
+  const originalViewport = page.viewportSize()!;
+  for (const width of [1505, 768, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const sizes = await accountsTable.evaluate(table => ({
+      table: table.getBoundingClientRect().width,
+      viewport: table.parentElement!.clientWidth,
+    }));
+    expect(Math.abs(sizes.table - Math.max(sizes.viewport, 1100))).toBeLessThanOrEqual(1);
+    expect(sizes.viewport < 1100).toBe(width < 1505);
+    const more = superRow.getByRole("button", { name: "更多", exact: true });
+    const offset = await more.evaluate(button => {
+      const range = document.createRange();
+      range.selectNodeContents(button.querySelector(".pi-button__content")!);
+      const text = range.getBoundingClientRect();
+      const icon = button.querySelector("svg")!.getBoundingClientRect();
+      return text.y + text.height / 2 - icon.y - icon.height / 2;
+    });
+    expect(Math.abs(offset)).toBeLessThanOrEqual(1);
+    await info.attach(`账号表格-${width}`, { body: await page.screenshot(), contentType: "image/png" });
+    await info.attach(`表格尺寸-${width}`, { body: JSON.stringify(sizes), contentType: "application/json" });
+  }
+  await page.setViewportSize(originalViewport);
   await expect(superRow.getByRole("checkbox")).toBeDisabled();
   await expect(superRow.getByRole("button", { name: /^编\s*辑$/ })).toHaveCount(0);
   await superRow.getByRole("button", { name: "超级管理员", exact: true }).click();

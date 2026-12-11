@@ -96,7 +96,10 @@ export default function AuditLogs() {
               size="small"
               data={table.tableData}
               loading={table.loading}
-              scroll={{ x: 1100, y: Math.max(80, Math.floor(distance - 94)) }}
+              scroll={{
+                x: "max(100%, 1100px)",
+                y: Math.max(80, Math.floor(distance - 94)),
+              }}
               columns={[
                 { title: "时间", dataIndex: "time", width: 175 },
                 { title: "审计 ID", dataIndex: "id", width: 120 },

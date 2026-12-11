@@ -135,7 +135,10 @@ function RoleList({ scope }: { scope: "admin" | "app" }) {
               rowKey="id"
               data={table.tableData}
               loading={table.loading}
-              scroll={{ x: 900, y: Math.max(80, Math.floor(distance - 94)) }}
+              scroll={{
+                x: "max(100%, 900px)",
+                y: Math.max(80, Math.floor(distance - 94)),
+              }}
               columns={[
                 { title: "角色标识", dataIndex: "code", width: 140 },
                 { title: "角色名称", dataIndex: "name", width: 140 },

@@ -23,8 +23,19 @@ test("real login, request editor, auth isolation and desktop layouts", async ({
   );
   await openDeveloperTool(page, "接口调试");
   expect((await documentResponse).status()).toBe(200);
-  await expect(page.getByText(/接口目录/)).toBeVisible();
+  await expect(page.getByText(/^接口目录\s*\d+$/)).toBeVisible();
   await page.getByLabel("GET /api/health", { exact: true }).click();
+  const originalViewport = page.viewportSize()!;
+  for (const width of [768, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const toggle = page.getByRole("button", { name: "展开接口目录" });
+    await toggle.click();
+    await page.getByLabel("GET /api/health", { exact: true }).click();
+    await expect(toggle).toBeFocused();
+    await expect(page.getByRole("radio", { name: "左右", exact: true })).toBeHidden();
+    await expect(page.getByRole("button", { name: "发送请求" })).toBeInViewport({ ratio: 1 });
+  }
+  await page.setViewportSize(originalViewport);
   await page.getByRole("button", { name: "发送请求" }).click();
   await expect(page.getByText("HTTP 200", { exact: true })).toBeVisible();
   await expect(

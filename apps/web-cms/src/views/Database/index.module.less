@@ -128,3 +128,22 @@
     padding: 12px;
   }
 }
+
+.page > .catalogToggle {
+  display: none;
+}
+
+@media (max-width: 800px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .page > .catalogToggle {
+    display: inline-flex;
+    justify-self: start;
+  }
+  .page[data-catalog-open="false"] > .sidebar,
+  .page[data-catalog-open="true"] > .main {
+    display: none;
+  }
+}

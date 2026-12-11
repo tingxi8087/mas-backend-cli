@@ -24,6 +24,28 @@ test("database catalog, structure, query results and SQL errors", async ({
   await expect(
     page.getByText("[已隐藏]", { exact: true }).first(),
   ).toBeVisible();
+  const originalViewport = page.viewportSize()!;
+  for (const width of [1505, 768, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    if (width <= 800) {
+      await page.getByRole("button", { name: "展开数据表目录" }).click();
+      await page.getByRole("navigation", { name: "数据表目录" }).getByRole("button", { name: /sys_admins/ }).click();
+      await expect(page.getByRole("navigation", { name: "数据表目录" })).toBeHidden();
+    }
+    for (const label of ["数据", "结构", "SQL"]) {
+      const radio = page.getByRole("radio", { name: label, exact: true });
+      await radio.check();
+      await expect(radio).toBeChecked();
+      const text = radio.locator("..").getByText(label, { exact: true });
+      expect(await text.evaluate(span => {
+        const range = document.createRange();
+        range.selectNodeContents(span);
+        return range.getClientRects().length;
+      })).toBe(1);
+    }
+    await info.attach(`数据库分段选择-${width}`, { body: await page.screenshot(), contentType: "image/png" });
+  }
+  await page.setViewportSize(originalViewport);
   await page.getByRole("radio", { name: "结构", exact: true }).check();
   await expect(
     page.getByRole("columnheader", { name: "可空", exact: true }),

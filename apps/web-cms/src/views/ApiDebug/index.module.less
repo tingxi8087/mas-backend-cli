@@ -299,6 +299,9 @@
   border-color: #c5cbb8;
 }
 @media (max-width: 900px) {
+  .layoutBar {
+    display: none;
+  }
   .page {
     grid-template-columns: 190px minmax(0, 1fr);
   }
@@ -312,5 +315,24 @@
   }
   .address {
     flex-basis: 100%;
+  }
+}
+
+.page > .catalogToggle {
+  display: none;
+}
+
+@media (max-width: 800px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .page > .catalogToggle {
+    display: inline-flex;
+    justify-self: start;
+  }
+  .page[data-catalog-open="false"] > .catalog,
+  .page[data-catalog-open="true"] > .work {
+    display: none;
   }
 }
